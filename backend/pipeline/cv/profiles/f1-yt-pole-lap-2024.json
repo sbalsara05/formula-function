@@ -1,0 +1,45 @@
+{
+  "name": "f1-yt-pole-lap-2024",
+  "description": "Lap-timer box in the Pirelli pole-lap videos on the FORMULA 1 YouTube channel (2024 graphics; measured on the 2024 Japanese GP video, 1920x1080). Reads only the running lap time; speed, gear, throttle and brake come from official timing via polelap.py.",
+  "calibrated": true,
+  "rois": {
+    "laptime": {
+      "kind": "laptime",
+      "box": [
+        0.1042,
+        0.8731,
+        0.1458,
+        0.0509
+      ],
+      "min": 0,
+      "max": 300
+    }
+  },
+  "glyphs": "f1-yt-pole-lap-2024.glyphs.json",
+  "clock_offset": {
+    "mean_s": 0.355,
+    "sd_s": 0.068,
+    "n": 16,
+    "min_s": 0.23,
+    "max_s": 0.46,
+    "measured": "2026-11-30: engine sound vs OpenF1 rpm on the audio-verified 2024 pole-lap videos",
+    "laps": [
+      "2024-abu-dhabi-pole",
+      "2024-austrian-pole",
+      "2024-bahrain-pole",
+      "2024-belgian-pole",
+      "2024-british-pole",
+      "2024-chinese-pole",
+      "2024-dutch-pole",
+      "2024-hungarian-pole",
+      "2024-italian-pole",
+      "2024-japanese-pole",
+      "2024-mexico-city-pole",
+      "2024-monaco-pole",
+      "2024-qatar-pole",
+      "2024-sao-paulo-pole",
+      "2024-spanish-pole",
+      "2024-united-states-pole"
+    ]
+  }
+}

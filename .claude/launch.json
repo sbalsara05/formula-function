@@ -1,0 +1,12 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "cv-polelap-demo",
+      "runtimeExecutable": "python3",
+      "runtimeArgs": ["-u", "backend/pipeline/cv/demo_server.py", "--port", "8765"],
+      "port": 8765,
+      "url": "http://localhost:8765"
+    }
+  ]
+}

@@ -1,0 +1,13 @@
+{
+  "name": "f1-onboard-2024",
+  "description": "F1 onboard broadcast graphic, 2024 season. PLACEHOLDER BOXES: not yet measured against real footage. Run calibrate.py on a 2024 onboard clip, move each box onto its graphic, then set calibrated to true.",
+  "calibrated": false,
+  "rois": {
+    "speed": {"kind": "digits", "box": [0.445, 0.865, 0.06, 0.05], "min": 0, "max": 380},
+    "gear": {"kind": "digits", "box": [0.505, 0.865, 0.025, 0.05], "min": 1, "max": 8},
+    "throttle": {"kind": "bar", "box": [0.42, 0.925, 0.16, 0.012], "axis": "x", "origin": "start",
+                 "hsv_low": [40, 80, 80], "hsv_high": [90, 255, 255]},
+    "brake": {"kind": "bar", "box": [0.42, 0.942, 0.16, 0.012], "axis": "x", "origin": "start",
+              "hsv_low": [170, 80, 80], "hsv_high": [10, 255, 255]}
+  }
+}

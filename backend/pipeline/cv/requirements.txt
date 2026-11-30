@@ -1,0 +1,6 @@
+opencv-python-headless>=4.10
+pytesseract>=0.3.13
+numpy>=1.26
+pandas>=2.2
+requests>=2.31
+yt-dlp>=2026.11.23
