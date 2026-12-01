@@ -24,9 +24,11 @@ export const ferrari: Team = {
   current: true,
   entityColor: "ferrari",
   liveryHex: "#DC0000",
-  bio: "The oldest and most storied constructor in Formula 1. Sixteen constructors' titles, fifteen drivers' championships, and the emotional heart of the sport. The 2024 near-miss — five wins and P2 in the constructors' standings — set the stage for Lewis Hamilton joining Charles Leclerc in 2025, the most anticipated Ferrari pairing in a generation.",
-  quote: "It's more a matter for me of mentality — if you can have this kind of approach, how I can do the best on every single topic of the company. To have this kind of mentality is crucial.",
-  quoteContext: "Fred Vasseur, Ferrari Team Principal — The Race",
+  // Titles: formula1.com/en/teams/ferrari (16 WCC) + Wikipedia drivers' list (15 WDC). 2024: 5 wins, P2 WCC (Jolpica 2024 standings).
+  bio: "The oldest constructor in Formula 1, present since the first championship season in 1950. Sixteen constructors' titles and fifteen drivers' championships. After five wins and P2 in the 2024 constructors' standings, Lewis Hamilton joined Charles Leclerc for 2025.",
+  // Previous Vasseur quote could not be traced to a The Race interview — placeholder per EDITING_PROTOCOL §4.
+  quote: "[QUOTE PLACEHOLDER · NEEDS SOURCE]",
+  quoteContext: "",
 };
 
 export const ferrariStats: TeamStats = {
@@ -34,7 +36,7 @@ export const ferrariStats: TeamStats = {
   constructorsTitles: 16, // source: formula1.com — 1961, 1964, 1975–1977, 1979, 1982–1983, 1999–2004, 2007–2008
   driversTitles: 15, // source: Wikipedia — Ascari ×2, Fangio, Hawthorn, P.Hill, Surtees, Lauda ×2, Scheckter, Schumacher ×5, Räikkönen
   wins: 251, // source: formula1.com/en/teams/ferrari Team Summary Highest Race Finish 1 (x251)
-  podiums: 647, // source: formula1.com Team Summary (was incorrectly 815)
+  podiums: 651, // source: formula1.com/en/teams/ferrari Team Summary "Podiums 651" (checked 2026-12-01)
   seasons: 77, // 1950–2026 inclusive
   firstSeason: 1950,
 };
@@ -46,15 +48,17 @@ export const ferrariEras: TeamEngineeringEra[] = [
     seasons: "1950–1961",
     description:
       "Enzo Ferrari's vision realized. Front-engined dominance giving way to the mid-engined revolution. Championships with Ascari and the early greats.",
-    championships: 3,
-    driverNames: "ENZO · ASCARI · FANGIO",
-    champLabel: "3× WDC",
+    // Wikipedia "List of Formula One World Drivers' Champions": Ascari 1952–53, Fangio 1956, Hawthorn 1958, P. Hill 1961. WCC 1961 (formula1.com).
+    championships: 5,
+    driverNames: "ASCARI · FANGIO · HAWTHORN · P. HILL",
+    champLabel: "5× WDC · 1× WCC",
     imageUrl: "https://upload.wikimedia.org/wikipedia/commons/5/55/1952_Ferrari_500_F2.jpg",
   },
   {
     teamId: "ferrari",
     label: "Forghieri",
-    seasons: "1962–1984",
+    seasons: "1962–1984", // Wikipedia "Mauro Forghieri": appointed technical director after the 1961 walkout, left in 1984
+    // WDC: Surtees 1964, Lauda 1975 & 1977, Scheckter 1979 (Wikipedia drivers' champions list).
     description:
       "Mauro Forghieri's engineering genius produced the flat-12 Ferrari — beautiful, powerful, and dominant with Lauda and Scheckter. A technical high-water mark.",
     championships: 4,
@@ -67,7 +71,8 @@ export const ferrariEras: TeamEngineeringEra[] = [
     label: "Wilderness",
     seasons: "1985–1995",
     description:
-      "A prolonged drought as McLaren and Williams dominated. Barnard's transverse gearbox. Mansell's near-miss. Alesi and Berger fan favourites but silverware elusive.",
+      // Wikipedia "Ferrari 640": Barnard's semi-automatic paddle-shift gearbox (1989). Jolpica 1990 standings: Prost P2, 71 pts, 5 wins.
+      "A prolonged drought as McLaren and Williams dominated. Barnard's paddle-shift gearbox. Prost's 1990 near-miss. Alesi and Berger fan favourites but silverware elusive.",
     championships: 0,
     driverNames: "PROST · MANSELL · ALESI",
     champLabel: "NO TITLES",
@@ -78,7 +83,7 @@ export const ferrariEras: TeamEngineeringEra[] = [
     label: "Todt · Brawn",
     seasons: "1996–2006",
     description:
-      "Ross Brawn, Rory Byrne, Jean Todt, and Michael Schumacher. The most complete team in F1 history for a five-year stretch. Five consecutive constructors' titles.",
+      "Ross Brawn, Rory Byrne, Jean Todt, and Michael Schumacher. Five straight drivers' titles for Schumacher (2000–2004) and six consecutive constructors' titles (1999–2004).",
     championships: 6,
     driverNames: "SCHUMACHER · IRVINE · BARRICHELLO",
     champLabel: "5× WDC · 6× WCC",
@@ -90,15 +95,17 @@ export const ferrariEras: TeamEngineeringEra[] = [
     label: "Post-Schumacher",
     seasons: "2007–",
     description:
-      "Near-misses with Alonso (2010, 2012) and Vettel (2017–2018). Leclerc's emergence as an F1 generational talent. 2024: P2 WCC, 5 wins. 2025: Lewis Hamilton joins — the most anticipated partnership in the sport's history.",
+      // Jolpica driver standings: Alonso P2 2010 & 2012, Vettel P2 2017 & 2018. WCC 2007, 2008 (formula1.com).
+      "Near-misses with Alonso (2010, 2012) and Vettel (2017–2018). Leclerc's arrival in 2019. 2024: P2 WCC, 5 wins. 2025: Lewis Hamilton joins.",
     championships: 1,
     driverNames: "RÄIKKÖNEN · ALONSO · VETTEL · LECLERC · HAMILTON",
-    champLabel: "1× WDC (RÄIKKÖNEN '07)",
+    champLabel: "1× WDC · 2× WCC",
     current: true,
     imageUrl: "https://upload.wikimedia.org/wikipedia/commons/8/87/Kimi_Raikkonen_won_2007_Brazil_GP.jpg",
   },
 ];
 
+// [VERIFY] Editorial ratings — no single published source for these values or captions.
 export const ferrariSignatureBars: TeamSignatureBar[] = [
   {
     label: "High-downforce bias",
@@ -181,9 +188,9 @@ export const ferrariReelSlides: ReelSlide[] = [
     slotLabel: "CHASSIS 03",
     badge: "1990",
     glowColor: "#CF0000",
-    kicker: "PROST ERA · TITLE NEAR-MISS",
+    kicker: "PROST · MANSELL · TITLE NEAR-MISS",
     headline: "641",
-    meta: "SIX WINS · P2 IN WDC",
+    meta: "SIX WINS · P2 IN WDC", // Wikipedia "Ferrari 641": six wins in 1990 (Prost 5, Mansell 1); photo shows Mansell's 641
     svgPath:
       "M 70 170 L 120 168 Q 135 165 150 155 L 180 140 Q 205 138 225 145 L 260 158 Q 275 165 285 168 L 330 170",
     circles: [
@@ -228,7 +235,7 @@ export const ferrariReelSlides: ReelSlide[] = [
     glowColor: "#DC0000",
     kicker: "HAMILTON ERA · LECLERC/HAMILTON",
     headline: "SF-25",
-    meta: "99% REDESIGNED · PULL-ROD FRONT SUSPENSION",
+    meta: "ALL-NEW CAR · PULL-ROD FRONT SUSPENSION", // Wikipedia "Ferrari SF-25": described by Ferrari as a "completely new car"; pull-rod front replaced push-rod
     svgPath:
       "M 55 170 L 118 165 Q 140 158 155 145 L 185 130 Q 215 128 238 138 L 268 154 Q 285 164 298 168 L 345 170",
     circles: [
@@ -241,17 +248,18 @@ export const ferrariReelSlides: ReelSlide[] = [
 
 /* ─── Ferrari Driver Academy ─────────────────────────────────────────────── */
 
+// Source for every row: Wikipedia "Ferrari Driver Academy" member/graduate tables (checked 2026-12-01).
+// Hamilton removed — never an FDA member. Weug moved to alumni (FDA 2021–2025).
 export const ferrariAcademy: TeamAcademyDriver[] = [
-  { name: "Charles Leclerc",     tier: "f1",     note: "FDA '16 · RACE SEAT" },
-  { name: "Lewis Hamilton",      tier: "f1",     note: "FERRARI 2025– · 7× WDC" },
-  { name: "Oliver Bearman",      tier: "f1",     note: "FDA · HAAS 2025" },
-  { name: "Dino Beganovic",      tier: "junior", note: "F2 2025 · HITECH" },
-  { name: "Rafael Câmara",       tier: "junior", note: "F3 CHAMP 2025 · TRIDENT" },
-  { name: "Tuukka Taponen",      tier: "junior", note: "F3 2025 · ART" },
-  { name: "Maya Weug",           tier: "junior", note: "F1 ACADEMY 2025" },
-  { name: "Jules Bianchi",       tier: "alumni", note: "'09–'15", deceased: true },
-  { name: "Mick Schumacher",     tier: "alumni", note: "FDA '15–'17" },
+  { name: "Charles Leclerc",     tier: "f1",     note: "FDA '16–'18 · FERRARI 2019–" },
+  { name: "Oliver Bearman",      tier: "f1",     note: "FDA '22–'24 · HAAS" },
+  { name: "Dino Beganovic",      tier: "junior", note: "F2 2026" },
+  { name: "Rafael Câmara",       tier: "junior", note: "F3 CHAMP 2025 · F2 2026" },
+  { name: "Tuukka Taponen",      tier: "junior", note: "F3 2026" },
+  { name: "Jules Bianchi",       tier: "alumni", note: "'09–'14", deceased: true },
+  { name: "Mick Schumacher",     tier: "alumni", note: "FDA '19–'22" },
   { name: "Lance Stroll",        tier: "alumni", note: "'10–'15" },
+  { name: "Maya Weug",           tier: "alumni", note: "'21–'25" },
 ];
 
 /* ─── Ferrari iconic cars ────────────────────────────────────────────────── */

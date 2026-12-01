@@ -125,9 +125,9 @@ export const spa: Venue = {
   f1Since: 1950,
   entityColor: "spa",
   entityColorHex: "#5FB87C",
-  quote:
-    "The most beautiful race track in the world — a cliché because it's true. Seven kilometres through the Ardennes, defined by Eau Rouge and weather that moves across it one corner at a time.",
-  quoteAttribution: "Circuit de Spa-Francorchamps",
+  // Previous quote had no traceable source (attributed only to the circuit) — placeholder per EDITING_PROTOCOL §4.
+  quote: "[QUOTE PLACEHOLDER · NEEDS SOURCE]",
+  quoteAttribution: "",
   trackPath: SPA_TRACK_PATH,
   trackLocation: "ARDENNES · BE",
 };
@@ -139,10 +139,11 @@ export const spaStats: VenueStats = {
   lapRecord: "1:44.701",
   lapRecordDriver: "Pérez",
   lapRecordYear: 2024,
-  elevationDeltaM: 102,
+  elevationDeltaM: 102, // [VERIFY] no primary source found for the 102 m figure
   f1Since: 1950,
 };
 
+// [VERIFY] Bar values are editorial; captions cite Pirelli/Brembo ratings that have not been matched to a specific preview.
 export const spaFingerprint: VenueFingerprint = {
   venueId: "spa",
   description: "Tyres and fast corners define Spa — Pirelli's top tyre-stress and lateral ratings, with 65% of the lap flat out.",
@@ -159,7 +160,7 @@ export const spaFingerprint: VenueFingerprint = {
 export const spaDriverFit: DriverTrackFit[] = [
   // Jolpica circuit results/qualifying · scripts/audit_venue_data.py
   { venueId: "spa", driverId: "senna", driverName: "Ayrton Senna", fitScore: 98, wins: 5, poles: 4, podiums: 6, starts: 9 },
-  { venueId: "spa", driverId: "fangio", driverName: "Juan Fangio", fitScore: 88, wins: 3, poles: 4, podiums: 3, starts: 7 },
+  { venueId: "spa", driverId: "fangio", driverName: "Juan Fangio", fitScore: 88, wins: 3, poles: 4, podiums: 3, starts: 6 }, // Jolpica drivers/fangio/circuits/spa/results: 7 entries in 6 races (two 1953 entries — he took over a second Maserati)
   { venueId: "spa", driverId: "clark", driverName: "Jim Clark", fitScore: 85, wins: 4, poles: 1, podiums: 4, starts: 8 },
   { venueId: "spa", driverId: "schumacher", driverName: "Michael Schumacher", fitScore: 84, wins: 6, poles: 1, podiums: 9, starts: 16 },
   { venueId: "spa", driverId: "hamilton", driverName: "Lewis Hamilton", fitScore: 83, wins: 5, poles: 6, podiums: 11, starts: 20 },
@@ -271,6 +272,7 @@ export const spaIconicMoments: VenueIconicMoment[] = [
     imageUrl: "/images/venues/spa-schumacher-jordan-1991.jpg",
   },
   {
+    // Wikipedia "1998 Belgian Grand Prix": "a multiple collision involving thirteen drivers"; race stopped; extremely wet.
     id: "pile-up-1998",
     year: 1998,
     title: "13-car lap 1 pile-up",
@@ -291,14 +293,18 @@ export const spaIconicMoments: VenueIconicMoment[] = [
     imageUrl: "/images/venues/spa-2014.jpg",
   },
   {
-    id: "verstappen-2016",
+    // Jolpica 2016/circuits/spa/results: Hamilton grid 21 → P3 with fastest lap.
+    // Wikipedia "2016 Belgian Grand Prix": weather "Partially cloudy and dry"; power-unit and gearbox grid penalties.
+    // Replaces "Young Verstappen's drive · P11 TO P3 · RAIN" — Verstappen started P2 and finished P11.
+    // imageUrl: "" — spa-2016.jpg showed Verstappen; Hamilton 2016 Spa photo not yet sourced (tier chain pending).
+    id: "hamilton-2016",
     year: 2016,
-    title: "Young Verstappen's drive",
-    teamLabel: "P11 TO P3 · RAIN",
-    conditionBadge: "RAIN",
-    conditionColor: "#378ADD",
-    glowColor: "#0600EF",
-    imageUrl: "/images/venues/spa-2016.jpg",
+    title: "Hamilton from the back",
+    teamLabel: "P21 TO P3 · GRID PENALTIES",
+    conditionBadge: "DRY",
+    conditionColor: "#5FB87C",
+    glowColor: "#00D2BE",
+    imageUrl: "",
   },
   {
     id: "non-race-2021",
@@ -318,14 +324,15 @@ export const spaIconicMoments: VenueIconicMoment[] = [
    ─────────────────────────────────────────────────────────────────────────── */
 export const spaWeather: VenueWeather = {
   venueId: "spa",
-  dryPct: 70,
-  mixedPct: 20,
+  // 2016 reclassified MIXED → DRY (Wikipedia "2016 Belgian Grand Prix" infobox: "Partially cloudy and dry"). 42/11/6 of 59.
+  dryPct: 71,
+  mixedPct: 19,
   wetPct: 10,
   totalRaces: 59,
   description:
     "Historical race-day conditions across 59 World Championship races at this circuit. Classified dry / mixed / wet from race reports.",
   circuitNote:
-    "Spa-Francorchamps — 41 dry / 12 mixed / 6 wet of 59 races.",
+    "Spa-Francorchamps — 42 dry / 11 mixed / 6 wet of 59 races.",
   chaoticRaces: [
     { year: 2021, label: "Race abandoned to SC-only wet running", type: "WET" },
     { year: 1998, label: "Torrential monsoon race", type: "WET" },

@@ -113,7 +113,7 @@ const TEAM_REGISTRY: Partial<Record<Series, Record<string, TeamBundle>>> = {
       iconicCars: ferrariIconicCars,
       academyTitle: 'DRIVER ACADEMY · FDA',
       academySubtitle: 'PIPELINE · 2026',
-      academyDescription: 'Ferrari Driver Academy founded 2009. Graduates include Leclerc, Bearman, and Mick Schumacher. Current pipeline: Beganovic (F2), Câmara (F3), Taponen (F3).',
+      academyDescription: 'Ferrari Driver Academy founded 2009. Graduates include Leclerc, Bearman, and Mick Schumacher. Current pipeline: Beganovic (F2), Câmara (F2), Taponen (F3).',
     },
     'red-bull': {
       team: redbull,

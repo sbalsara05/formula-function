@@ -29,7 +29,6 @@
       2005,
       2008,
       2010,
-      2016,
       2025
     ],
     "dryYears": [
@@ -66,6 +65,7 @@
       2013,
       2014,
       2015,
+      2016,
       2017,
       2018,
       2019,
@@ -76,13 +76,13 @@
       2026
     ],
     "counts": {
-      "dry": 41,
-      "mixed": 12,
+      "dry": 42,
+      "mixed": 11,
       "wet": 6
     },
     "percentages": {
-      "dryPct": 70,
-      "mixedPct": 20,
+      "dryPct": 71,
+      "mixedPct": 19,
       "wetPct": 10
     },
     "sources": [
@@ -108,7 +108,7 @@
       "2005": "Rain-affected (R\u00e4ikk\u00f6nen) \u2014 MIXED",
       "2008": "Late-race shower decisive \u2014 MIXED",
       "2010": "Rain-affected (Hamilton) \u2014 MIXED",
-      "2016": "Rain periods; Verstappen P11\u2192P3 \u2014 MIXED",
+      "2016": "Dry (Wikipedia 2016 Belgian GP infobox: 'Partially cloudy and dry'; Rosberg won, Hamilton grid 21 \u2192 P3) \u2014 DRY",
       "2021": "Race abandoned to SC-only wet running \u2014 WET",
       "2025": "80-minute rain delay then wet-dry race (Piastri) \u2014 MIXED"
     }
