@@ -184,7 +184,9 @@ export const vettelReelSlides: ReelSlide[] = [
     slotLabel: "SV · 05",
     label: "POLE",
     glowColor: "#E60000",
-    tags: "FIRST F1 POLE · YOUNGEST POLE-SITTER",
+    // Jolpica 2008 round 14 qualifying: Vettel P1, 1:37.555. Wikipedia "List of F1 driver records": youngest pole-sitter
+    // until Antonelli (2026 Chinese GP), so "then-youngest".
+    tags: "FIRST F1 POLE · THEN-YOUNGEST POLE-SITTER",
     title: "Monza",
     subtitle: "2008 · TORO ROSSO · 1:37.555",
     svgPath:
@@ -197,7 +199,8 @@ export const vettelReelSlides: ReelSlide[] = [
     glowColor: "#1E3A8A",
     tags: "FIRST WORLD TITLE · WDC #1",
     title: "Abu Dhabi",
-    subtitle: "2010 · RED BULL · \"I'M WORLD CHAMPION, BOYS\"",
+    // Team-radio quote not traced to a primary source — placeholder per EDITING_PROTOCOL §4.
+    subtitle: "2010 · RED BULL · [QUOTE PLACEHOLDER · NEEDS SOURCE]",
     svgPath:
       "M 30 160 Q 60 150, 85 115 L 145 115 Q 175 135, 195 160 L 255 160 Q 285 140, 310 100 L 370 100",
     imageUrl: "/images/drivers/vettel-abudhabi-2010.jpg",
@@ -206,6 +209,7 @@ export const vettelReelSlides: ReelSlide[] = [
     slotLabel: "SV · 01",
     label: "WIN",
     glowColor: "#1E3A8A",
+    // Wikipedia "2013 Malaysian Grand Prix": race began on a damp track, all cars on intermediates; Vettel passed Webber against the Multi-21 order.
     tags: "MULTI-21 · DEFIED TEAM ORDERS · RACE WIN",
     title: "Malaysia",
     subtitle: "2013 · RED BULL · MIXED CONDITIONS · VETTEL VS WEBBER",
@@ -217,7 +221,8 @@ export const vettelReelSlides: ReelSlide[] = [
     slotLabel: "SV · 01",
     label: "WIN",
     glowColor: "#1E3A8A",
-    tags: "HELD OFF WEBBER · POLE TO WIN",
+    // Jolpica 2009 round 15 results: Vettel grid 1 → P1, Trulli (Toyota) P2, Webber P17.
+    tags: "HELD OFF TRULLI · POLE TO WIN",
     title: "Suzuka",
     subtitle: "2009 · RED BULL · JAPANESE GP VICTORY",
     svgPath:
@@ -232,6 +237,7 @@ export const vettelReelSlides: ReelSlide[] = [
     slotLabel: "SV · 01",
     label: "WIN",
     glowColor: "#1E3A8A",
+    // Jolpica 2013 round 13 results: Vettel won, P2 +32.627s.
     tags: "PEAK DOMINANCE · 32.6s WINNING MARGIN",
     title: "Singapore",
     subtitle: "2013 · RED BULL · 32.6s MARGIN",
@@ -243,6 +249,7 @@ export const vettelReelSlides: ReelSlide[] = [
     slotLabel: "SV · 01",
     label: "TITLE",
     glowColor: "#1E3A8A",
+    // Wikipedia "List of F1 driver records": youngest quadruple WDC, 26 years 115 days (2013).
     tags: "4TH CONSECUTIVE TITLE · YOUNGEST QUADRUPLE CHAMPION",
     title: "India",
     subtitle: "2013 · RED BULL · TITLE-CLINCHING RACE",
@@ -254,9 +261,13 @@ export const vettelReelSlides: ReelSlide[] = [
 
 export const vettelScoutingReport: ScoutingReport = {
   paragraphs: [
-    "Vettel ran one of the most rotation-biased setups on the grid across his Red Bull years — the front end was deliberately pointed, demanding aggressive entry commitment that most drivers couldn't sustain across a full race distance. His trail-braking technique was precise: he released the pedal progressively through the final third of the braking zone, maintaining rear rotation through the apex without the pendulum snap that punishes less confident drivers. The Red Bull RB5 through RB9, engineered around Newey's blown-diffuser platform, generated so much rear downforce at slow speed that Vettel could sustain entry angles that would overrotate a conventional car.",
-    "The cause-and-effect failure at Ferrari is instructive. The F14T and subsequent cars understeered naturally — they wanted the front to push through the apex rather than rotate. Vettel's entry technique, which relied on the car's rear responding to his trail-brake angle, produced a chassis that was unresponsive at the moment he needed rotation. He couldn't adapt the way Räikkönen adjusted his technique to the same car in 2015; the gap in tyre management under stress was equally significant. By 2018 the pattern was confirmed: a driver of genuine world-class talent who required a specific platform to produce his best.",
-    "His qualifying pace was genuinely elite — four consecutive world championships reflect more Saturday than Sunday performance, with the RB6, RB7, RB8, and RB9 each reaching their theoretical maximum in Vettel's hands. The strategic calculation of championship mathematics, however, was rarely as refined as Prost's or Alonso's: Vettel raced flat-out and relied on pace advantage to manage gaps rather than optimising points across a season, a pattern that cost him in 2012 and 2018 when the gap between him and the field was smaller.",
+    // Driving-style analysis below is editorial and has no single published source: marked [VERIFY] per EDITING_PROTOCOL §4.
+    // Results inside it are from Jolpica driver standings (2012, 2015, 2017, 2018). Removed as wrong: "F14T" (a 2014 car he never
+    // raced at Ferrari), "Räikkönen out-adapted him in 2015" (Vettel P3 278 pts vs Räikkönen P4 150), "cost him in 2012" (he won it),
+    // and "RB5 through RB9 blown-diffuser platform" (unsourced range).
+    "[VERIFY] Vettel ran one of the most rotation-biased setups on the grid across his Red Bull years — the front end was deliberately pointed, demanding aggressive entry commitment. His trail-braking technique was precise: he released the pedal progressively through the final third of the braking zone, keeping the rear rotating through the apex. The Red Bulls of his title years generated enough rear downforce at low speed for him to carry entry angles that would overrotate a conventional car.",
+    "[VERIFY] Ferrari is harder to read. The usual account is that the SF15-T and its successors did not reward his rotation-led entry the way the Red Bulls had. The results do not show a teammate out-adapting him early on: in 2015 he finished third with 278 points and three wins, Räikkönen fourth with 150. He was runner-up in both 2017 and 2018, with five wins each season.",
+    "[VERIFY] His qualifying pace was elite, and his four straight titles (2010–2013) came in the RB6, RB7, RB8 and RB9. He raced flat-out and relied on pace to manage gaps rather than optimising points across a season — a pattern often cited in his 2018 title defeat, when the margin to the front was smaller.",
   ],
   highlights: ["pointy front end", "single-lap qualifying pace"],
   setupBars: [
