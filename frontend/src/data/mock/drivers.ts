@@ -243,7 +243,8 @@ export const vettelReelSlides: ReelSlide[] = [
     subtitle: "2013 · RED BULL · 32.6s MARGIN",
     svgPath:
       "M 30 160 Q 70 150, 100 115 L 150 115 Q 180 135, 205 160 L 260 160 Q 290 180, 315 218 L 360 218 Q 385 180, 395 145",
-    imageUrl: "/images/drivers/vettel-italy-2013.jpg",
+    // Photo: Benjamin Goetzinger, Wikimedia Commons "Formula One Grand Prix Singapore 2013 - Sebastian Vettel in Red Bull Renault 1.jpg", CC BY-SA 4.0. Was a Monza photo.
+    imageUrl: "/images/drivers/vettel-redbull-singapore-2013.jpg",
   },
   {
     slotLabel: "SV · 01",

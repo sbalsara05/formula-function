@@ -242,7 +242,8 @@ export const ferrariReelSlides: ReelSlide[] = [
       { cx: 115, cy: 185, r: 14, fill: "rgba(220,0,0,0.35)" },
       { cx: 290, cy: 185, r: 14, fill: "rgba(220,0,0,0.35)" },
     ],
-    imageUrl: "/cars/ferrari-sf25-2025.png",
+    // Photo: Liauzh, Wikimedia Commons "2025 Japan GP - Ferrari - Lewis Hamilton - FP1.jpg", CC BY-SA 4.0. Replaces a 299×168 image.
+    imageUrl: "/images/teams/ferrari-sf25-japan-2025.jpg",
   },
 ];
 
@@ -265,7 +266,9 @@ export const ferrariAcademy: TeamAcademyDriver[] = [
 /* ─── Ferrari iconic cars ────────────────────────────────────────────────── */
 
 export const ferrariIconicCars: TeamIconicCar[] = [
-  { name: "500 F2", year: 1952, subtitle: "Ascari's dominance", meta: "2 TITLES · 14 WINS", imageUrl: "https://upload.wikimedia.org/wikipedia/commons/9/97/1952-09-07_GP_Italia_Monza_Ferrari_500_F2_Villoresi_Ascari.jpg" },
+  // 500 F2 photo: Morio, Wikimedia Commons "Ferrari 500 F2 front-left Donington Grand Prix Collection.jpg", CC BY-SA 3.0.
+  // Was the same Monza 1952 photo as the reel slide.
+  { name: "500 F2", year: 1952, subtitle: "Ascari's dominance", meta: "2 TITLES · 14 WINS", imageUrl: "/images/teams/ferrari-500-f2-donington.jpg" },
   { name: "312T", year: 1975, subtitle: "Lauda's revival", meta: "TRANSVERSE GEARBOX · WDC '75", imageUrl: "https://upload.wikimedia.org/wikipedia/commons/4/47/Lauda_and_Depailler_at_1975_Dutch_Grand_Prix.jpg" },
   { name: "F2004", year: 2004, subtitle: "Arguably the greatest", meta: "15/18 WINS · DOUBLE TITLE", peak: true, imageUrl: "https://upload.wikimedia.org/wikipedia/commons/4/47/Michael_Schumacher_win_2004.jpg" },
   { name: "SF71H", year: 2018, subtitle: "Vettel's title fight", meta: "6 WINS · ITALY POLE", imageUrl: "https://upload.wikimedia.org/wikipedia/commons/7/71/2018_Spanish_Grand_Prix_Vettel_%281%29.jpg" },

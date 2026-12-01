@@ -194,7 +194,8 @@ export const spaHotspots: Hotspot[] = [
 export const spaMomentOverlays: MomentOverlay[] = [
   {
     // formula1.com, 1 Sep 2019: Verstappen hit Räikkönen at La Source on lap 1, then crashed at Eau Rouge.
-    // Photo: RaceFans / XPB — Verstappen's RB15 smoking after the lap-1 damage.
+    // Photo: Erik Jacobs, Flickr 48674477567, CC BY 2.0, taken 31 Aug 2019 (Belgian GP Saturday). Verstappen's RB15.
+    // Replaces a watermarked RaceFans / XPB photo. No free-licence photo of the La Source contact found (Commons, Flickr CC: 2026-12-01).
     momentId: "verstappen-spa-2019",
     title: "Verstappen and Räikkönen at La Source",
     year: 2019,
@@ -203,12 +204,13 @@ export const spaMomentOverlays: MomentOverlay[] = [
     cornerLabel: "La Source",
     description: "LAP 1 COLLISION",
     body: "Verstappen dived inside at La Source on the opening lap and hit Räikkönen. The Alfa was pitched up, Verstappen's steering was damaged, and he went into the barrier at Eau Rouge. The safety car came out.",
-    imageUrl: "/images/venues/spa-verstappen-raikkonen-2019.jpg",
-    imageNote: "Verstappen's Red Bull smoking after the lap-1 damage. Not the La Source contact itself.",
+    imageUrl: "/images/venues/spa-verstappen-redbull-2019.jpg",
+    imageNote: "Verstappen's Red Bull on the Saturday at Spa 2019. Not the La Source contact itself.",
   },
   {
     // formula1.com, 2011 Belgian Grand Prix: after the Red Bull pit cycle Button led, and Vettel passed him for the lead on the Kemmel Straight. Vettel won; Button finished third.
-    // Photo: RaceFans / XPB — Vettel leads the Spa 2011 start. Not the Kemmel pass on Button.
+    // Photo: Stefho74, Flickr 6104969555, CC BY-NC-SA 2.0, "Saturday 11.08.27. Qualifying session. Q2." Vettel's RB7 at La Source.
+    // Replaces a watermarked RaceFans / XPB photo. No free-licence photo of the Kemmel pass found (Commons, Flickr CC: 2026-12-01).
     momentId: "vettel-spa-2011",
     title: "Vettel takes the lead on Kemmel",
     year: 2011,
@@ -217,12 +219,13 @@ export const spaMomentOverlays: MomentOverlay[] = [
     cornerLabel: "Kemmel Straight",
     description: "RED BULL over McLAREN",
     body: "Button led after the Red Bulls pitted. Vettel went past him on the Kemmel Straight and won the race. Button came back to third.",
-    imageUrl: "/images/venues/spa-vettel-2011.jpg",
-    imageNote: "Vettel leads the Spa 2011 start. Not the pass on Button on the Kemmel Straight.",
+    imageUrl: "/images/venues/spa-vettel-redbull-2011.jpg",
+    imageNote: "Vettel's Red Bull at La Source in qualifying. Not the pass on Button on the Kemmel Straight.",
   },
   {
     // 2000 Belgian GP, lap 41: Schumacher moved to lap Zonta and Häkkinen went the other side at Les Combes. Häkkinen won.
-    // Photo: period race still of the three-wide on the Kemmel Straight into Les Combes (non-Wikimedia staging).
+    // Photo: ozz13x, Wikimedia Commons "2000 Belgian Grand Prix.jpg", CC BY 2.0. The field during the 2000 race.
+    // Replaces an unsourced still. No free-licence photo of the Zonta pass found (Commons, Flickr CC: 2026-12-01).
     momentId: "hakkinen-spa-2000",
     title: "Häkkinen on Schumacher — the Zonta lap",
     year: 2000,
@@ -231,7 +234,8 @@ export const spaMomentOverlays: MomentOverlay[] = [
     cornerLabel: "Les Combes",
     description: "McLAREN over FERRARI",
     body: "On lap 41 Schumacher moved aside to lap Ricardo Zonta. Häkkinen went the other side at Les Combes and took the lead. He won the race.",
-    imageUrl: "/images/venues/spa-hakkinen-zonta-2000.jpg",
+    imageUrl: "/images/venues/spa-field-2000.jpg",
+    imageNote: "The field during the 2000 Belgian Grand Prix. Not the pass at Les Combes.",
   },
   {
     // FIA International Court of Appeal, 22 Sep 2008: on lap 42 Hamilton drew level into turn 19, cut the chicane, gave the place back, then retook it at La Source. 25 seconds added. formula1.com result: Massa classified first, Hamilton third.
@@ -296,7 +300,7 @@ export const spaIconicMoments: VenueIconicMoment[] = [
     // Jolpica 2016/circuits/spa/results: Hamilton grid 21 → P3 with fastest lap.
     // Wikipedia "2016 Belgian Grand Prix": weather "Partially cloudy and dry"; power-unit and gearbox grid penalties.
     // Replaces "Young Verstappen's drive · P11 TO P3 · RAIN" — Verstappen started P2 and finished P11.
-    // imageUrl: "" — spa-2016.jpg showed Verstappen; Hamilton 2016 Spa photo not yet sourced (tier chain pending).
+    // Photo: T82-135, Wikimedia Commons "Podium Grand Prix automobile de Belgique 2016.jpg", CC BY-SA 4.0. Rosberg P1, Ricciardo P2, Hamilton P3.
     id: "hamilton-2016",
     year: 2016,
     title: "Hamilton from the back",
@@ -304,7 +308,7 @@ export const spaIconicMoments: VenueIconicMoment[] = [
     conditionBadge: "DRY",
     conditionColor: "#5FB87C",
     glowColor: "#00D2BE",
-    imageUrl: "",
+    imageUrl: "/images/venues/spa-hamilton-podium-2016.jpg",
   },
   {
     id: "non-race-2021",
