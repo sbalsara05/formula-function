@@ -118,11 +118,15 @@ export default function LapAnalysisPage({
   const lastFrame = useRef<number | null>(null)
   const source = analysis.source
 
-  // Personal viewing only: in `npm run dev`, a real lap plays a local copy of its video from
-  // public/local-videos/<lapId>.mp4 (git-ignored, never deployed). The video then drives the
-  // replay. If the file is missing, or in production, the YouTube link panel is shown instead.
+  // Personal viewing only. In `npm run dev` a real lap plays a local copy of its video from
+  // public/local-videos/<lapId>.mp4 (git-ignored). On the deployed site, which is behind Vercel
+  // Authentication, it streams from the private Blob store via /api/lap-video/<lapId>.
+  // The video then drives the replay. If the video fails to load, the YouTube link panel is shown.
   const videoRef = useRef<HTMLVideoElement>(null)
-  const [localVideo, setLocalVideo] = useState(process.env.NODE_ENV === 'development' && !!source?.videoUrl)
+  const [localVideo, setLocalVideo] = useState(!!source?.videoUrl)
+  const videoSrc = process.env.NODE_ENV === 'development'
+    ? `/local-videos/${analysis.lapId}.mp4`
+    : `/api/lap-video/${analysis.lapId}`
   const noVideo = !!source && !source.videoUrl
   const lapStartS = source?.lapStartVideoS ?? 0
   const seekToPct = (pct: number) => {
@@ -395,7 +399,7 @@ export default function LapAnalysisPage({
                 {localVideo && source ? (
                   <video
                     ref={videoRef}
-                    src={`/local-videos/${analysis.lapId}.mp4`}
+                    src={videoSrc}
                     controls
                     playsInline
                     preload="auto"
