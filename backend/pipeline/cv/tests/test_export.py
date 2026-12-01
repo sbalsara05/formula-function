@@ -11,6 +11,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
+import numpy as np  # noqa: E402
 import pandas as pd  # noqa: E402
 
 import export_lap  # noqa: E402
@@ -45,6 +46,27 @@ class FlyingLapsTest(unittest.TestCase):
         ]
         kept = [l["lap_number"] for l in export_lap.flying_laps(laps, starts)]
         self.assertEqual(kept, [1, 3])  # the wet Q1 lap is not judged against the dry Q2 lap
+
+
+class CornerMarkersTest(unittest.TestCase):
+    def test_matches_corners_in_lap_order_with_names(self):
+        # A square lap, 1000 units a side, one sample per 100 units; corners at three of its corners.
+        side = np.arange(0, 1000, 100.0)
+        x = np.r_[side, np.full(10, 1000.0), 1000 - side, np.zeros(10)]
+        y = np.r_[np.zeros(10), side, np.full(10, 1000.0), 1000 - side]
+        t = np.arange(len(x)) * 1.0
+        circuit = {"corners": [
+            {"number": 1, "trackPosition": {"x": 1000, "y": 0}},
+            {"number": 2, "letter": "A", "trackPosition": {"x": 1000, "y": 1000}},
+            {"number": 3, "trackPosition": {"x": 5000, "y": 5000}},  # never passed: left out
+            {"number": 4, "trackPosition": {"x": 0, "y": 1000}},
+        ]}
+        names = {"1": {"name": "Sainte Dévote", "source": "https://example"}}
+        out = export_lap.corner_markers(x, y, t, 40.0, circuit, names)
+        self.assertEqual([m["turn"] for m in out], ["1", "2A", "4"])
+        self.assertEqual(out[0]["name"], "Sainte Dévote")
+        self.assertNotIn("name", out[1])
+        self.assertEqual([m["pct"] for m in out], [25.0, 50.0, 75.0])
 
 
 if __name__ == "__main__":

@@ -161,6 +161,8 @@ export interface LapAnalysis {
   racingLineSegments?: { d: string; color: string }[];   // racing line coloured by speed
   trackPoints?: { pct: number; x: number; y: number }[]; // car position by % of lap time, map coords
   cornerLabels?: [number, number, string][];             // [fromPct, toPct, label]
+  // When the car passes each official numbered corner; name only where a source gives one
+  cornerMarkers?: { pct: number; turn: string; name?: string }[];
   // Car-data readings for the live dial: [lap s, km/h, throttle %, brake 0/1, gear, rpm, DRS code]
   telemetrySamples?: [number, number, number, number, number, number, number][];
   source?: LapAnalysisSource;

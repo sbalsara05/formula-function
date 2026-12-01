@@ -113,6 +113,62 @@ def trace_path(t: np.ndarray, v: np.ndarray, lap_s: float, lo: float, hi: float,
 
 
 _ROTATIONS: dict[tuple, float] = {}
+CIRCUIT_DIR = HERE / "data" / "circuits"  # cached MultiViewer circuit files (git-ignored)
+CORNER_NAMES_FILE = HERE / "corner_names.json"  # sourced corner names per circuit key
+CORNER_MAX_DIST = 600.0  # timing units (decimetres): farther than 60 m from the corner point = not matched
+
+
+def circuit_info(session: dict) -> dict:
+    """MultiViewer circuit file for the session's circuit and year (rotation, numbered corners),
+    cached on disk. {} if unavailable (new circuits are often missing)."""
+    key, year = session.get("circuit_key"), session.get("year")
+    if key is None or year is None:
+        return {}
+    path = CIRCUIT_DIR / f"{key}-{year}.json"
+    if not path.exists():
+        CIRCUIT_DIR.mkdir(parents=True, exist_ok=True)
+        try:
+            resp = requests.get(f"https://api.multiviewer.app/api/v1/circuits/{key}/{year}",
+                                headers={"User-Agent": "formula-function-cv-pipeline/0.2"}, timeout=30)
+            path.write_text(resp.text if resp.ok else json.dumps({"error": resp.status_code}))
+        except requests.RequestException as exc:
+            print(f"[export] circuit data unavailable for circuit {key}: {exc}", flush=True)
+            return {}
+    data = json.loads(path.read_text())
+    return {} if "error" in data else data
+
+
+def corner_markers(x: np.ndarray, y: np.ndarray, lap_t: np.ndarray, lap_s: float,
+                   circuit: dict, names: dict) -> list[dict]:
+    """When the car passes each numbered corner: [{pct, turn, name?}] in lap order.
+
+    Each corner is matched to the car's nearest position sample, searching forward from the
+    previous corner so crossover circuits (Suzuka) cannot jump branches. Corners the car never
+    passes within CORNER_MAX_DIST are left out. Names come from corner_names.json (sourced);
+    a corner without one shows its number only."""
+    out, start = [], 0
+    for c in circuit.get("corners") or []:
+        turn = f"{c['number']}{c.get('letter') or ''}"
+        pos = c.get("trackPosition") or {}
+        if "x" not in pos or start >= len(x):
+            continue
+        d = np.hypot(x[start:] - pos["x"], y[start:] - pos["y"])
+        i = int(np.argmin(d))
+        if d[i] > CORNER_MAX_DIST:
+            continue
+        idx = start + i
+        marker = {"pct": round(float(lap_t[idx] / lap_s * 100), 2), "turn": turn}
+        if names.get(turn, {}).get("name"):
+            marker["name"] = names[turn]["name"]
+        out.append(marker)
+        start = idx
+    return out
+
+
+def corner_names(circuit_key) -> dict:
+    if not CORNER_NAMES_FILE.exists():
+        return {}
+    return json.loads(CORNER_NAMES_FILE.read_text()).get(str(circuit_key), {}).get("corners", {})
 
 
 def circuit_rotation(session: dict) -> float:
@@ -126,14 +182,12 @@ def circuit_rotation(session: dict) -> float:
         return 0.0
     if (key, year) in _ROTATIONS:
         return _ROTATIONS[(key, year)]
-    try:
-        resp = requests.get(f"https://api.multiviewer.app/api/v1/circuits/{key}/{year}",
-                            headers={"User-Agent": "formula-function-cv-pipeline/0.2"}, timeout=30)
-        resp.raise_for_status()
-        rotation = float(resp.json().get("rotation") or 0.0)
-    except Exception as exc:  # orientation is cosmetic; keep the raw orientation
-        print(f"[export] circuit rotation unavailable for circuit {key}: {exc}", flush=True)
+    info = circuit_info(session)
+    if not info:  # orientation is cosmetic; keep the raw orientation
+        print(f"[export] circuit rotation unavailable for circuit {key} ({year})", flush=True)
+        _ROTATIONS[(key, year)] = 0.0
         return 0.0
+    rotation = float(info.get("rotation") or 0.0)
     print(f"[export] circuit {key} rotated {rotation:.0f} degrees to its official orientation", flush=True)
     _ROTATIONS[(key, year)] = rotation
     return rotation
@@ -265,7 +319,10 @@ def build(run: dict, client: OpenF1Client, lap_id: str | None = None) -> tuple[d
     # --- Racing line: official positions fitted into the map box, y flipped for SVG.
     x, y = loc.x.to_numpy(float), loc.y.to_numpy(float)
     # Turn the raw timing coordinates to the circuit's official map orientation (as on broadcasts).
-    rotation = circuit_rotation(sessions[0] if sessions else {})
+    session_info = sessions[0] if sessions else {}
+    corners = corner_markers(loc.x.to_numpy(float), loc.y.to_numpy(float), loc.lap_t.to_numpy(float), lap_s,
+                             circuit_info(session_info), corner_names(session_info.get("circuit_key")))
+    rotation = circuit_rotation(session_info)
     a = np.deg2rad(rotation)
     x, y = x * np.cos(a) - y * np.sin(a), x * np.sin(a) + y * np.cos(a)
     scale = min((MAP_W - 2 * MAP_PAD) / np.ptp(x), (MAP_H - 2 * MAP_PAD) / np.ptp(y))
@@ -457,6 +514,7 @@ def build(run: dict, client: OpenF1Client, lap_id: str | None = None) -> tuple[d
         "breadcrumb": f"{circuit.upper()} {year} Q",
         "racingLineSegments": segments,
         "trackPoints": track_points,
+        "cornerMarkers": corners,
         "cornerLabels": [[0, round(cum[0] / lap_s * 100, 1), "SECTOR 1"],
                          [round(cum[0] / lap_s * 100, 1), round(cum[1] / lap_s * 100, 1), "SECTOR 2"],
                          [round(cum[1] / lap_s * 100, 1), 100, "SECTOR 3"]],

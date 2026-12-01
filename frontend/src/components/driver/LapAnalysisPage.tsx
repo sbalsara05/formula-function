@@ -44,6 +44,29 @@ function getCornerLabel(pct: number, labels: [number, number, string][] = CORNER
 }
 
 // Car position at a % of lap time from official position samples (sorted by pct).
+type CornerMarker = { pct: number; turn: string; name?: string }
+
+// The corner label shows from 1 s before the car reaches the corner until 1.2 s after.
+const CORNER_LEAD_S = 1.0
+const CORNER_HOLD_S = 1.2
+
+/** The corner the car is at (nearest marker inside the show window), or null. */
+function cornerAt(markers: CornerMarker[] | undefined, pct: number, lapMs: number): CornerMarker | null {
+  if (!markers?.length || !lapMs) return null
+  const lead = (CORNER_LEAD_S * 1000 / lapMs) * 100
+  const hold = (CORNER_HOLD_S * 1000 / lapMs) * 100
+  let best: CornerMarker | null = null
+  for (const m of markers) {
+    const d = pct - m.pct
+    if (d >= -lead && d <= hold && (!best || Math.abs(d) < Math.abs(pct - best.pct))) best = m
+  }
+  return best
+}
+
+function cornerText(c: CornerMarker): string {
+  return c.name ? `T${c.turn} · ${c.name.toUpperCase()}` : `T${c.turn}`
+}
+
 function pointAt(points: { pct: number; x: number; y: number }[], pct: number): { cx: number; cy: number } {
   if (pct <= points[0].pct) return { cx: points[0].x, cy: points[0].y }
   for (let i = 0; i < points.length - 1; i++) {
@@ -151,8 +174,9 @@ export default function LapAnalysisPage({
     const cornerLabel = getCornerLabel(scrubPct, analysis.cornerLabels ?? CORNER_LABELS)
     const distance = Math.round((scrubPct / 100) * analysis.trackLengthM)
     const dotPos = analysis.trackPoints?.length ? pointAt(analysis.trackPoints, scrubPct) : interpolateDot(scrubPct)
-    return { playheadX, currentTime, cornerLabel, distance, dotPos }
-  }, [scrubPct, analysis.lapTimeMs, analysis.trackLengthM, analysis.cornerLabels, analysis.trackPoints])
+    const corner = cornerAt(analysis.cornerMarkers, scrubPct, analysis.lapTimeMs)
+    return { playheadX, currentTime, cornerLabel, distance, dotPos, corner }
+  }, [scrubPct, analysis.lapTimeMs, analysis.trackLengthM, analysis.cornerLabels, analysis.trackPoints, analysis.cornerMarkers])
   const startPos = analysis.trackPoints?.length
     ? { cx: analysis.trackPoints[0].x, cy: analysis.trackPoints[0].y }
     : { cx: 40, cy: 230 }
@@ -470,10 +494,30 @@ export default function LapAnalysisPage({
                   strokeWidth={1}
                   opacity={0.3}
                 />
+                {derived.corner && (
+                  // Corner flash beside the dot: above it, or below near the top edge; kept inside the map.
+                  <text
+                    key={derived.corner.turn}
+                    x={Math.min(Math.max(derived.dotPos.cx, 8), 392)}
+                    y={derived.dotPos.cy < 30 ? derived.dotPos.cy + 26 : derived.dotPos.cy - 16}
+                    textAnchor={derived.dotPos.cx > 300 ? 'end' : derived.dotPos.cx < 100 ? 'start' : 'middle'}
+                    fontFamily="var(--font-mono)"
+                    fontSize={12}
+                    letterSpacing={1}
+                    fill="#fff"
+                    stroke="#080808"
+                    strokeWidth={4}
+                    paintOrder="stroke"
+                  >
+                    {cornerText(derived.corner)}
+                  </text>
+                )}
               </svg>
               <div style={{ position: 'absolute', bottom: 10, left: 12, right: analysis.telemetrySamples?.length ? '48%' : 12 }}>
                 <p style={{ fontFamily: 'var(--font-mono)', fontSize: 8, color: '#555', letterSpacing: 1.5, margin: '0 0 3px' }}>◉ POSITION ON TRACK</p>
-                <p style={{ fontFamily: 'var(--font-mono)', fontSize: 10, color: '#fff', letterSpacing: 1, margin: '0 0 2px' }}>{derived.cornerLabel}</p>
+                <p style={{ fontFamily: 'var(--font-mono)', fontSize: 10, color: '#fff', letterSpacing: 1, margin: '0 0 2px' }}>
+                  {derived.cornerLabel}{derived.corner && <span style={{ color: '#aaa' }}> · {cornerText(derived.corner)}</span>}
+                </p>
                 <p style={{ fontFamily: 'var(--font-mono)', fontSize: 9, color: '#666', letterSpacing: 0.5, margin: 0 }}>{derived.distance.toLocaleString()}m</p>
               </div>
             </div>
