@@ -161,6 +161,8 @@ export interface LapAnalysis {
   racingLineSegments?: { d: string; color: string }[];   // racing line coloured by speed
   trackPoints?: { pct: number; x: number; y: number }[]; // car position by % of lap time, map coords
   cornerLabels?: [number, number, string][];             // [fromPct, toPct, label]
+  // Car-data readings for the live dial: [lap s, km/h, throttle %, brake 0/1, gear, rpm, DRS code]
+  telemetrySamples?: [number, number, number, number, number, number, number][];
   source?: LapAnalysisSource;
 }
 
@@ -173,7 +175,8 @@ export interface LapAnalysisSource {
   videoUrl: string | null; // link out to the video at the lap start (F1 blocks embedding)
   videoTitle: string | null;
   lapStartVideoS: number;
-  placement: string;       // e.g. "ENGINE-SOUND VERIFIED ±0.03 S"
+  placement: string;       // e.g. "ENGINE-SOUND VERIFIED ±0.03 S", or "OFFICIAL TIMING" without video
+  hasVideo?: boolean;      // false for laps from official timing only (no synced video)
 }
 
 /* ─── Reel / cycling content ───────────────────────────────────────────────── */

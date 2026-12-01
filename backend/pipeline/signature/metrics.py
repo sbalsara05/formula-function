@@ -42,10 +42,31 @@ STINT_COLUMNS = [
 CORNER_COLUMNS = [
     "apex_s", "min_speed", "braked", "brake_on_s", "brake_off_s",
     "brake_release_speed", "brake_len_m", "apex_to_full_throttle_m", "throttle_lifts",
+    "throttle_travel", "throttle_reversals", "brake_extra",
 ]
+# Driving Smoothness (SPEC.md): pedal movement over the whole corner window.
+MIN_THROTTLE_RANGE_PCT = 20.0  # below this the corner is (nearly) flat out: no travel ratio
+REVERSAL_STEP_PCT = 5.0  # throttle steps smaller than this are sensor noise, not a reversal
 
 
 # ─── Qualifying corners ──────────────────────────────────────────────────────
+
+def pedal_smoothness(s: np.ndarray, throttle: np.ndarray, brake: np.ndarray, c) -> dict:
+    """throttle_travel, throttle_reversals and brake_extra over the corner window (SPEC.md)."""
+    out = {"throttle_travel": np.nan, "throttle_reversals": np.nan, "brake_extra": np.nan}
+    m = (s >= c.window_start) & (s <= c.window_end)
+    thr, brk = throttle[m], np.asarray(brake[m], bool)
+    if len(thr) < 6:
+        return out
+    steps = np.diff(thr)
+    rng = float(thr.max() - thr.min())
+    if rng >= MIN_THROTTLE_RANGE_PCT:
+        out["throttle_travel"] = float(np.abs(steps).sum() / (2 * rng))
+    big = steps[np.abs(steps) > REVERSAL_STEP_PCT]
+    out["throttle_reversals"] = int(np.sum(np.diff(np.sign(big)) != 0))
+    out["brake_extra"] = max(int(np.sum(brk[1:] & ~brk[:-1])) - 1, 0)
+    return out
+
 
 def measure_lap_corners(s: np.ndarray, speed: np.ndarray, throttle: np.ndarray,
                         brake: np.ndarray, corners) -> list[dict]:
@@ -55,6 +76,7 @@ def measure_lap_corners(s: np.ndarray, speed: np.ndarray, throttle: np.ndarray,
     for c in corners:
         row = {"corner": c.index, **{k: np.nan for k in CORNER_COLUMNS}}
         row["braked"] = False
+        row.update(pedal_smoothness(s, throttle, brake, c))
         in_apex = np.flatnonzero((s >= c.apex_s - c.apex_half_width) & (s <= c.apex_s + c.apex_half_width))
         if len(in_apex) == 0:
             rows.append(row)

@@ -2,7 +2,7 @@
 
     python link_local_videos.py --from-dir ~/Downloads/pole-laps
 
-For every lap in frontend/src/data/generated/laps/analyses.json, finds its video in
+For every lap with a video in frontend/src/data/generated/laps/analyses/*.json, finds its video in
 the folder (by the race in the file name, as batch_polelap.py does) and symlinks it
 to frontend/public/local-videos/<lapId>.mp4. That folder is git-ignored, so nothing
 is committed or deployed; the lap page only looks for these files in development.
@@ -20,7 +20,7 @@ import batch_polelap
 
 HERE = Path(__file__).resolve().parent
 FRONTEND = HERE.parents[2] / "frontend"
-ANALYSES = FRONTEND / "src" / "data" / "generated" / "laps" / "analyses.json"
+ANALYSES = FRONTEND / "src" / "data" / "generated" / "laps" / "analyses"
 TARGET = FRONTEND / "public" / "local-videos"
 
 
@@ -30,12 +30,14 @@ def main(argv: list[str] | None = None) -> int:
     args = ap.parse_args(argv)
     folder = Path(args.from_dir).expanduser()
 
-    analyses = json.loads(ANALYSES.read_text())
     TARGET.mkdir(parents=True, exist_ok=True)
     linked, missing = 0, []
-    for slug, laps in sorted(analyses.items()):
-        for lap_id, analysis in sorted(laps.items()):
-            title = (analysis.get("source") or {}).get("videoTitle") or ""
+    for path in sorted(ANALYSES.glob("*.json")):
+        for lap_id, analysis in sorted(json.loads(path.read_text()).items()):
+            source = analysis.get("source") or {}
+            if not source.get("videoUrl"):
+                continue  # official-timing lap with no video
+            title = source.get("videoTitle") or ""
             video, _ = batch_polelap.local_files(folder, title)
             if video is None:
                 missing.append(f"{lap_id} ({title or 'no title'})")

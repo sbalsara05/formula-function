@@ -1,10 +1,10 @@
 import type { FeaturedLap, LapAnalysis, LapRecord } from '@/lib/types'
-import analyses from './generated/laps/analyses.json'
+import { LAP_ANALYSIS_LOADERS } from './generated/laps/index'
 import pickers from './generated/laps/pickers.json'
 
 // Laps built from official timing by backend/pipeline/cv/export_lap.py --all:
-// analyses.json holds every lap page ({driver slug: {lap id: LapAnalysis}}),
-// pickers.json the lap picker for each driver.
+// generated/laps/analyses/<driver slug>.json holds that driver's lap pages (loaded on
+// demand through the generated index.ts), pickers.json each driver's lap picker.
 
 export interface OfficialLapPicker {
   driverName: string
@@ -19,5 +19,12 @@ export interface OfficialLapPicker {
   lapRecords: LapRecord[]
 }
 
-export const OFFICIAL_LAP_ANALYSES = analyses as unknown as Record<string, Record<string, LapAnalysis>>
 export const OFFICIAL_LAP_PICKERS = pickers as unknown as Record<string, OfficialLapPicker>
+
+/** One lap's analysis, loading only that driver's laps. */
+export async function getOfficialLapAnalysis(driverSlug: string, lapId: string): Promise<LapAnalysis | undefined> {
+  const load = LAP_ANALYSIS_LOADERS[driverSlug]
+  if (!load) return undefined
+  const laps = (await load()) as Record<string, LapAnalysis>
+  return laps[lapId]
+}

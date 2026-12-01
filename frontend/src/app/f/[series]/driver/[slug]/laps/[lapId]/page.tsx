@@ -1,7 +1,7 @@
 import { notFound, redirect } from 'next/navigation'
 import LapAnalysisPage from '@/components/driver/LapAnalysisPage'
 import { vettelSuzuka2009Analysis, vettel } from '@/data/mock/drivers'
-import { OFFICIAL_LAP_ANALYSES, OFFICIAL_LAP_PICKERS } from '@/data/lap-analyses'
+import { getOfficialLapAnalysis, OFFICIAL_LAP_PICKERS } from '@/data/lap-analyses'
 import { DRIVER_GRID_SLUG } from '@/data/f1-current-grid'
 import type { LapAnalysis, Series } from '@/lib/types'
 
@@ -24,7 +24,6 @@ const ANALYSIS_REGISTRY: Partial<Record<Series, Record<string, Record<string, La
     vettel: {
       'vtl-suzuka-2009-q3': vettelSuzuka2009Analysis,
     },
-    ...OFFICIAL_LAP_ANALYSES,
   },
 }
 
@@ -57,6 +56,7 @@ export default async function LapAnalysisRoute({
   if (canonical) redirect(`/f/${seriesParam}/driver/${canonical}/laps/${lapId}`)
 
   const analysis = ANALYSIS_REGISTRY[series]?.[slug.toLowerCase()]?.[lapId]
+    ?? (series === 'f1' ? await getOfficialLapAnalysis(slug.toLowerCase(), lapId) : undefined)
   if (!analysis) notFound()
 
   const driverInfo = DRIVER_REGISTRY[slug.toLowerCase()]

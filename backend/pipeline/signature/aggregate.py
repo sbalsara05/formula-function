@@ -20,8 +20,8 @@ from eras import ERA_BY_ID, ERAS, era_for_season, seasons_label
 from ingest import PIPELINE_VERSION, driver_slug
 from metrics import DATA_DIR, METRICS_DIR, RAW_DIR
 
-AXES = ["Steering Smoothness", "Entry Aggression", "Tyre Management", "Throttle Application", "Braking", "Consistency"]
-QUALI_AXES = ["Braking", "Entry Aggression", "Throttle Application"]
+AXES = ["Driving Smoothness", "Entry Aggression", "Tyre Management", "Throttle Application", "Braking", "Consistency"]
+QUALI_AXES = ["Braking", "Entry Aggression", "Throttle Application", "Driving Smoothness"]
 RACE_AXES = ["Consistency", "Tyre Management"]
 COHORT_KEYS = ["era", "allTime", "champions", "teammates"]
 
@@ -79,6 +79,16 @@ def quali_session_scores(meta: dict, df: pd.DataFrame) -> list[dict]:
     df["Braking"] = row_mean(z["brake_on_s"], -z["brake_len_m"])
     df["Entry Aggression"] = row_mean(z["brake_release_speed"], z["min_speed"])
     df["Throttle Application"] = row_mean(-z["apex_to_full_throttle_m"], -z["throttle_lifts"])
+    # Driving Smoothness: pedal movement over the corner window. Counts are scaled like throttle_lifts
+    # (difference from the corner mean over the session spread); older metric files lack the columns.
+    smooth = []
+    if "throttle_travel" in df:
+        smooth.append(-by_corner["throttle_travel"].transform(robust_z))
+        for col in ("throttle_reversals", "brake_extra"):
+            dev = df[col] - by_corner[col].transform("mean")
+            sd = dev.std()
+            smooth.append(-((dev / sd).clip(-Z_CLIP, Z_CLIP) if sd and np.isfinite(sd) else dev * 0.0))
+    df["Driving Smoothness"] = row_mean(*smooth) if smooth else np.nan
     for col, name in (("brake_on_s", "d_brake_point_m"), ("min_speed", "d_min_speed_kmh"),
                       ("brake_release_speed", "d_release_speed_kmh"), ("apex_to_full_throttle_m", "d_to_full_throttle_m")):
         df[name] = df[col] - by_corner[col].transform("median")

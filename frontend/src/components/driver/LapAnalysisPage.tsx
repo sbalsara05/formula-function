@@ -3,6 +3,7 @@
 import { useState, useMemo, useEffect, useRef } from 'react'
 import Link from 'next/link'
 import type { LapAnalysis } from '@/lib/types'
+import LapTelemetryDial from './LapTelemetryDial'
 
 interface Props {
   analysis: LapAnalysis
@@ -98,7 +99,8 @@ export default function LapAnalysisPage({
   // public/local-videos/<lapId>.mp4 (git-ignored, never deployed). The video then drives the
   // replay. If the file is missing, or in production, the YouTube link panel is shown instead.
   const videoRef = useRef<HTMLVideoElement>(null)
-  const [localVideo, setLocalVideo] = useState(process.env.NODE_ENV === 'development' && !!source)
+  const [localVideo, setLocalVideo] = useState(process.env.NODE_ENV === 'development' && !!source?.videoUrl)
+  const noVideo = !!source && !source.videoUrl
   const lapStartS = source?.lapStartVideoS ?? 0
   const seekToPct = (pct: number) => {
     setScrubPct(pct)
@@ -352,7 +354,7 @@ export default function LapAnalysisPage({
       </div>
 
       <div style={{ padding: '2rem 1.75rem' }}>
-        <p style={{ fontFamily: 'var(--font-mono)', fontSize: 10, letterSpacing: 2, color: '#FF1E56', margin: '0 0 20px' }}>SYNCED REPLAY · VIDEO + TELEMETRY</p>
+        <p style={{ fontFamily: 'var(--font-mono)', fontSize: 10, letterSpacing: 2, color: '#FF1E56', margin: '0 0 20px' }}>{noVideo ? 'REPLAY · OFFICIAL TELEMETRY' : 'SYNCED REPLAY · VIDEO + TELEMETRY'}</p>
         <div style={{ display: 'grid', gridTemplateColumns: '1.2fr 1fr', gap: 24, marginBottom: 24 }}>
           <div>
             <div style={{
@@ -400,6 +402,13 @@ export default function LapAnalysisPage({
                       FORMULA 1 DOES NOT ALLOW THIS VIDEO TO BE EMBEDDED · LAP STARTS {source.lapStartVideoS.toFixed(2)} S IN
                     </span>
                   </>
+                ) : noVideo ? (
+                  <>
+                    <span style={{ fontFamily: 'var(--font-mono)', fontSize: 11, color: '#666', letterSpacing: 2 }}>NO VIDEO FOR THIS LAP</span>
+                    <span style={{ fontFamily: 'var(--font-mono)', fontSize: 9, color: '#555', letterSpacing: 1, lineHeight: 1.6 }}>
+                      SPEED, INPUTS AND RACING LINE FROM OFFICIAL TIMING · PRESS ▶ PLAY TO REPLAY THE LAP
+                    </span>
+                  </>
                 ) : (
                   <span style={{ fontFamily: 'var(--font-mono)', fontSize: 11, color: '#555', letterSpacing: 2 }}>◉ VIDEO EMBED</span>
                 )}
@@ -420,9 +429,23 @@ export default function LapAnalysisPage({
               position: 'relative',
               overflow: 'hidden',
             }}>
+              {analysis.telemetrySamples?.length ? (
+                // Map and live dial share the card: map on the left, dial on the right.
+                <div style={{ position: 'absolute', top: 10, right: 8, bottom: 10, width: '46%', borderLeft: '0.5px solid #1a1a1a', paddingLeft: 6 }}>
+                  <LapTelemetryDial
+                    samples={analysis.telemetrySamples}
+                    pct={scrubPct}
+                    lapS={analysis.lapTimeMs / 1000}
+                    color={entityHex}
+                  />
+                </div>
+              ) : null}
               <svg
                 viewBox="0 0 400 225"
-                style={{ position: 'absolute', inset: 0, width: '100%', height: '100%' }}
+                style={{
+                  position: 'absolute', top: 0, left: 0, bottom: 0, height: '100%',
+                  width: analysis.telemetrySamples?.length ? '54%' : '100%',
+                }}
                 aria-hidden="true"
               >
                 <path
@@ -448,7 +471,7 @@ export default function LapAnalysisPage({
                   opacity={0.3}
                 />
               </svg>
-              <div style={{ position: 'absolute', bottom: 10, left: 12, right: 12 }}>
+              <div style={{ position: 'absolute', bottom: 10, left: 12, right: analysis.telemetrySamples?.length ? '48%' : 12 }}>
                 <p style={{ fontFamily: 'var(--font-mono)', fontSize: 8, color: '#555', letterSpacing: 1.5, margin: '0 0 3px' }}>◉ POSITION ON TRACK</p>
                 <p style={{ fontFamily: 'var(--font-mono)', fontSize: 10, color: '#fff', letterSpacing: 1, margin: '0 0 2px' }}>{derived.cornerLabel}</p>
                 <p style={{ fontFamily: 'var(--font-mono)', fontSize: 9, color: '#666', letterSpacing: 0.5, margin: 0 }}>{derived.distance.toLocaleString()}m</p>
@@ -609,9 +632,11 @@ export default function LapAnalysisPage({
       )}
 
       <div style={{ padding: '1rem 1.75rem 2rem', borderTop: '0.5px solid #1a1a1a', textAlign: 'center' }}>
+        {!noVideo && (
         <p style={{ fontFamily: 'var(--font-mono)', fontSize: 9, color: '#555', letterSpacing: 1, margin: '0 0 4px' }}>
           CV PIPELINE · {analysis.framesAnalyzed} FRAMES · PROCESSED IN {analysis.processingTimeS}s · VIDEO VIA {analysis.videoSource}
         </p>
+        )}
         <p style={{ fontFamily: 'var(--font-mono)', fontSize: 9, color: '#444', letterSpacing: 0.5, margin: 0 }}>
           {source?.footer ?? 'TELEMETRY RECONSTRUCTED FROM BROADCAST VIDEO · NOT OFFICIAL F1 TIMING DATA'}
         </p>

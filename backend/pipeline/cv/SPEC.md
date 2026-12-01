@@ -219,13 +219,19 @@ The reviewed glyph library holds both 1080p shapes (19, from YouTube's own downl
 
 ### Driver lap pages
 
-`export_lap.py --all` turns every synced run with all checks passing into the data behind the driver lap pages (`/f/1/driver/<slug>/laps/<lapId>`) and lap pickers (`/f/1/driver/<slug>/laps`), written to `frontend/src/data/generated/laps/analyses.json` (every lap page, about 1 MB) and `pickers.json` (each driver's picker), read by `frontend/src/data/lap-analyses.ts`. Lap ids are `<driver code>-<circuit>-<year>-q` (e.g. `ver-suzuka-2024-q`); driver slugs must already exist in `frontend/src/data/series-config.ts` or the export stops.
+`export_lap.py --all --seasons 2026` writes the data behind the driver lap pages (`/f/1/driver/<slug>/laps/<lapId>`) and lap pickers (`/f/1/driver/<slug>/laps`) to `frontend/src/data/generated/laps/`:
 
-```bash
-../.venv/bin/python export_lap.py --all
-```
+- `analyses/<driver slug>.json`: that driver's lap pages, loaded on demand through the generated `index.ts` (so a page never loads every lap);
+- `pickers.json`: each driver's picker (featured cards and the lap list), read by `frontend/src/data/lap-analyses.ts`.
 
-2024: 24 laps for 5 drivers (Verstappen 10, Norris 8, Russell 3, Leclerc 2, Sainz 1).
+Two kinds of lap:
+
+- **Video-synced** (the synced runs in `data/runs/*-pole.json`, 2024): official data placed on the pole-lap video, with the engine-sound or estimated placement.
+- **Official timing only** (`--seasons`): every site driver's best non-deleted lap in each completed qualifying session of those seasons, built straight from OpenF1 (car data, positions, laps, race control, tyres, drivers). No video; the lap page says so and the replay runs on the data alone. A lap already exported with its video is not repeated.
+
+Lap ids are `<driver code>-<circuit>-<year>-q` (e.g. `ver-suzuka-2024-q`), with `-l<lap>` added on a clash. Only drivers with a page on the site are exported (slugs parsed from `f1-current-grid.ts` and `series-config.ts`); others, such as a stand-in, are skipped with a log line. Session-level OpenF1 lookups are cached, so each session costs 5 requests plus 2 per driver.
+
+The parts of qualifying come from race control: Q2 starts at the first `SESSION FINISHED` (chequered flag) and Q3 at the second. Start messages are not reliable: red-flag restarts post another `SESSION STARTED`, and Q1's messages can lack `qualifying_phase` (2026 Melbourne).
 
 | Page element | Source |
 |---|---|
