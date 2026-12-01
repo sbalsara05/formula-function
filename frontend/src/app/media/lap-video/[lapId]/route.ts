@@ -9,10 +9,11 @@ import type { NextRequest } from 'next/server'
 // would serve the videos to anyone: delete the route or the store first.
 //
 // Videos are uploaded by scripts/upload-lap-videos.mjs as lap-videos/<lapId>.mp4.
+// Not under /api: the root vercel.json sends every /api/* request to the FastAPI backend.
 
 const LAP_ID = /^[a-z0-9-]+$/
 
-export async function GET(request: NextRequest, ctx: RouteContext<'/api/lap-video/[lapId]'>) {
+export async function GET(request: NextRequest, ctx: RouteContext<'/media/lap-video/[lapId]'>) {
   const { lapId } = await ctx.params
   if (!LAP_ID.test(lapId)) return new Response('Not found', { status: 404 })
 
