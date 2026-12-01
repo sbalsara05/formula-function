@@ -34,7 +34,7 @@ const TEAM_COLORS = {
 } as const
 
 /** Browse-card slugs match DRIVER_REGISTRY keys (may differ from mock `Driver.id`). */
-const DRIVER_GRID_SLUG: Record<string, string> = {
+export const DRIVER_GRID_SLUG: Record<string, string> = {
   max_verstappen: 'verstappen',
 }
 

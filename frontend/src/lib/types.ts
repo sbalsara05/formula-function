@@ -84,6 +84,8 @@ export interface FeaturedLap {
   borderColor: string;
   svgPath: string;
   svgViewBox?: string; // default "0 0 400 225"
+  svgFit?: "slice" | "meet"; // default "slice" (fills the card); "meet" shows the whole drawing (track outlines)
+  venueSlug?: string; // site venue for the lap's circuit; the picker then draws the venues page's track outline
   featured?: boolean; // spans 2 grid rows
   era: string; // e.g. "'09–'14 RB"
   conditions: Conditions;
@@ -153,6 +155,25 @@ export interface LapAnalysis {
   framesAnalyzed: number;
   processingTimeS: number;
   videoSource: string;
+  // Optional fields for laps built from official timing (backend/pipeline/cv/export_lap.py).
+  // Without them the page keeps its original mock layout.
+  breadcrumb?: string;                                   // e.g. "SUZUKA 2024 Q"
+  racingLineSegments?: { d: string; color: string }[];   // racing line coloured by speed
+  trackPoints?: { pct: number; x: number; y: number }[]; // car position by % of lap time, map coords
+  cornerLabels?: [number, number, string][];             // [fromPct, toPct, label]
+  source?: LapAnalysisSource;
+}
+
+export interface LapAnalysisSource {
+  kind: "official";
+  kicker: string;          // replaces "CV RECONSTRUCTION · SOURCE VIDEO AVAILABLE"
+  narrativeNote: string;   // replaces "RACE NARRATIVE · SECTOR-BY-SECTOR EDITORIAL ANALYSIS"
+  telemetryNote: string;   // replaces the "reconstructed from broadcast video" note
+  footer: string;          // replaces the CV pipeline footer
+  videoUrl: string | null; // link out to the video at the lap start (F1 blocks embedding)
+  videoTitle: string | null;
+  lapStartVideoS: number;
+  placement: string;       // e.g. "ENGINE-SOUND VERIFIED ±0.03 S"
 }
 
 /* ─── Reel / cycling content ───────────────────────────────────────────────── */

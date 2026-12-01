@@ -217,6 +217,33 @@ The reviewed glyph library holds both 1080p shapes (19, from YouTube's own downl
 - **Download mode** pauses 8 s between downloads; `--delete-videos` removes each video once its run is written, so disk use stays at one video (about 70 MB). On 2026-11-30 YouTube answered the first download of the batch (Bahrain) with a "confirm you're not a bot" sign-in wall and the batch stopped there, as designed; nothing was downloaded.
 - What the site needs per lap is small: the telemetry, the video's URL and the verified lap start, about 10 KB.
 
+### Driver lap pages
+
+`export_lap.py --all` turns every synced run with all checks passing into the data behind the driver lap pages (`/f/1/driver/<slug>/laps/<lapId>`) and lap pickers (`/f/1/driver/<slug>/laps`), written to `frontend/src/data/generated/laps/analyses.json` (every lap page, about 1 MB) and `pickers.json` (each driver's picker), read by `frontend/src/data/lap-analyses.ts`. Lap ids are `<driver code>-<circuit>-<year>-q` (e.g. `ver-suzuka-2024-q`); driver slugs must already exist in `frontend/src/data/series-config.ts` or the export stops.
+
+```bash
+../.venv/bin/python export_lap.py --all
+```
+
+2024: 24 laps for 5 drivers (Verstappen 10, Norris 8, Russell 3, Leclerc 2, Sainz 1).
+
+| Page element | Source |
+|---|---|
+| Lap and sector times, sector ranks, "fastest in Q3", teammate gap | OpenF1 /laps for every car, **within the same part of qualifying as the lap** (phase from /race_control `SESSION STARTED` with `qualifying_phase`). Sector ranks use each other driver's best sector in that part. A teammate who did not run in that part is compared on his best lap, labelled with its part. |
+| Deleted laps | Excluded from every comparison, using the signature pipeline's `deleted_laps` (race-control "TIME ... DELETED" messages, minus reinstated ones). A deleted lap itself is never exported. |
+| Conditions | The tyre compound of the lap's stint (OpenF1 /stints): intermediate or wet tyres mean wet. Rain at some point in the session does not. |
+| Top speed, average and full throttle, speed/throttle/brake/gear traces, moments (top speed, heaviest braking zone, slowest point) | The run's OpenF1 car_data |
+| Racing line (coloured by speed quartile), the moving dot, picker card outlines | OpenF1 /location: official car positions for the lap, turned to the circuit's official map orientation with the MultiViewer circuit API's `rotation` (e.g. Bahrain 92°, Suzuka 49°; the same API the signature pipeline reads corner labels from). Picker cards instead draw the **venues page's own track outline** for the circuit (`venueSlug` -> `VENUE_TRACK_PATHS`, resolved in the picker route), fitted the same way as the venues page (padded, rotated 90° when taller than wide) by `LapCardTrack`, in the team colour with the glow on the line only. A circuit with no venue page (2024: Spielberg) uses the lap's own outline with the same fitting. |
+| Team colour | OpenF1 /drivers `team_colour` |
+| Video | A link to the YouTube video at the lap start (F1 blocks embedding), with the run's placement (verified or estimated) |
+| Narrative | `[NARRATIVE PLACEHOLDER · SEARCH: ...]` until an editorial line is sourced |
+
+Why the per-part comparison: in 2024 Canada qualifying, Q2 was quicker than Q3 (Russell 1:11.742 and Hamilton 1:11.979 in Q2, pole 1:12.000 in Q3), so whole-session comparisons made the pole lap look 0.258 s off the pace.
+
+Distance on the page is integrated from speed (5,752 m on Suzuka 2024, about 1% under the official 5.807 km, because speed is sampled at about 3.7 Hz). The page keeps its original mock layout for laps without the optional fields (the Vettel Suzuka 2009 mock is unchanged); lap comparison is still mock-only and hidden on real laps.
+
+**Local video (personal viewing).** In `npm run dev` only, a real lap's page plays `frontend/public/local-videos/<lapId>.mp4` if it exists (a symlink to a local copy; the folder is git-ignored, so nothing is committed or deployed), and the video drives the replay: play, pause, scrubbing and the moment cards move the video, the dot, the playhead and the readouts together. Production builds and missing files fall back to the YouTube link. `link_local_videos.py --from-dir <folder>` creates the links for every exported lap at once (matching files by race name, as the batch does; the links point at the original files, so the folder must stay where it is). The lap start comes from the run, so the local copy should be the same upload (the 720p copy of the Japanese GP video sits about 0.04 s later than YouTube's own, within the placement uncertainty).
+
 ### Demo and embedding
 
 `build_demo.py` bundles the runs into `demo/data.js`; `demo_server.py` serves `demo/` on localhost (with range requests, so the video can seek). The page plays a lap with the official telemetry beside it (lap time, speed, gear, throttle, brake, RPM, DRS) and a speed trace with throttle and brake bands; clicking the trace seeks the video. It is a local viewer for checking runs, not part of the web app.

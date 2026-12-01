@@ -1,6 +1,6 @@
 'use client'
 
-import { useState, useMemo } from 'react'
+import { useState, useMemo, useEffect, useRef } from 'react'
 import Link from 'next/link'
 import type { LapAnalysis } from '@/lib/types'
 
@@ -35,11 +35,25 @@ const TRACK_DOT_KEYFRAMES: [number, { cx: number; cy: number }][] = [
   [100, { cx: 40, cy: 170 }],
 ]
 
-function getCornerLabel(pct: number): string {
-  for (const [lo, hi, label] of CORNER_LABELS) {
+function getCornerLabel(pct: number, labels: [number, number, string][] = CORNER_LABELS): string {
+  for (const [lo, hi, label] of labels) {
     if (pct >= lo && pct <= hi) return label
   }
-  return 'START/FINISH'
+  return labels === CORNER_LABELS ? 'START/FINISH' : labels[0]?.[2] ?? ''
+}
+
+// Car position at a % of lap time from official position samples (sorted by pct).
+function pointAt(points: { pct: number; x: number; y: number }[], pct: number): { cx: number; cy: number } {
+  if (pct <= points[0].pct) return { cx: points[0].x, cy: points[0].y }
+  for (let i = 0; i < points.length - 1; i++) {
+    const a = points[i], b = points[i + 1]
+    if (pct >= a.pct && pct <= b.pct) {
+      const t = b.pct === a.pct ? 0 : (pct - a.pct) / (b.pct - a.pct)
+      return { cx: a.x + (b.x - a.x) * t, cy: a.y + (b.y - a.y) * t }
+    }
+  }
+  const last = points[points.length - 1]
+  return { cx: last.x, cy: last.y }
 }
 
 function interpolateDot(pct: number): { cx: number; cy: number } {
@@ -76,16 +90,70 @@ export default function LapAnalysisPage({
   entityHex,
 }: Props) {
   const [scrubPct, setScrubPct] = useState(35)
+  const [playing, setPlaying] = useState(false)
+  const lastFrame = useRef<number | null>(null)
+  const source = analysis.source
+
+  // Personal viewing only: in `npm run dev`, a real lap plays a local copy of its video from
+  // public/local-videos/<lapId>.mp4 (git-ignored, never deployed). The video then drives the
+  // replay. If the file is missing, or in production, the YouTube link panel is shown instead.
+  const videoRef = useRef<HTMLVideoElement>(null)
+  const [localVideo, setLocalVideo] = useState(process.env.NODE_ENV === 'development' && !!source)
+  const lapStartS = source?.lapStartVideoS ?? 0
+  const seekToPct = (pct: number) => {
+    setScrubPct(pct)
+    const v = videoRef.current
+    if (localVideo && v) v.currentTime = lapStartS + (pct / 100) * (analysis.lapTimeMs / 1000)
+  }
+
+  // With a local video, follow its clock: the dot, playhead and readouts track the picture.
+  useEffect(() => {
+    if (!localVideo) return
+    let raf = 0
+    const follow = () => {
+      const v = videoRef.current
+      if (v && !v.paused) {
+        const pct = ((v.currentTime - lapStartS) / (analysis.lapTimeMs / 1000)) * 100
+        setScrubPct(Math.min(100, Math.max(0, pct)))
+      }
+      raf = requestAnimationFrame(follow)
+    }
+    raf = requestAnimationFrame(follow)
+    return () => cancelAnimationFrame(raf)
+  }, [localVideo, lapStartS, analysis.lapTimeMs])
+
+  // ▶ PLAY runs the replay at real speed: the dot, playhead and readouts follow the lap.
+  useEffect(() => {
+    if (!playing || localVideo) { lastFrame.current = null; return }
+    let raf = 0
+    const step = (now: number) => {
+      const dt = lastFrame.current === null ? 0 : now - lastFrame.current
+      lastFrame.current = now
+      let done = false
+      setScrubPct((pct) => {
+        const next = pct + (dt / analysis.lapTimeMs) * 100
+        if (next >= 100) { done = true; return 100 }
+        return next
+      })
+      if (done) setPlaying(false)
+      else raf = requestAnimationFrame(step)
+    }
+    raf = requestAnimationFrame(step)
+    return () => cancelAnimationFrame(raf)
+  }, [playing, localVideo, analysis.lapTimeMs])
 
   const derived = useMemo(() => {
     const playheadX = (scrubPct / 100) * 800
     const elapsedMs = analysis.lapTimeMs * (scrubPct / 100)
     const currentTime = formatTime(elapsedMs)
-    const cornerLabel = getCornerLabel(scrubPct)
+    const cornerLabel = getCornerLabel(scrubPct, analysis.cornerLabels ?? CORNER_LABELS)
     const distance = Math.round((scrubPct / 100) * analysis.trackLengthM)
-    const dotPos = interpolateDot(scrubPct)
+    const dotPos = analysis.trackPoints?.length ? pointAt(analysis.trackPoints, scrubPct) : interpolateDot(scrubPct)
     return { playheadX, currentTime, cornerLabel, distance, dotPos }
-  }, [scrubPct, analysis.lapTimeMs, analysis.trackLengthM])
+  }, [scrubPct, analysis.lapTimeMs, analysis.trackLengthM, analysis.cornerLabels, analysis.trackPoints])
+  const startPos = analysis.trackPoints?.length
+    ? { cx: analysis.trackPoints[0].x, cy: analysis.trackPoints[0].y }
+    : { cx: 40, cy: 230 }
 
   return (
     <div style={{ background: '#000', color: '#fff', margin: '-1rem -1.25rem', padding: 0, minHeight: '100vh', overflow: 'hidden', position: 'relative' }}>
@@ -110,10 +178,11 @@ export default function LapAnalysisPage({
             <span style={{ color: '#333' }}>/</span>
             <span>ANALYZE</span>
             <span style={{ color: '#333' }}>/</span>
-            <span style={{ color: '#aaa' }}>SUZUKA 2009 Q3</span>
+            <span style={{ color: '#aaa' }}>{analysis.breadcrumb ?? 'SUZUKA 2009 Q3'}</span>
           </div>
         </div>
         <div style={{ display: 'flex', gap: 8 }}>
+          {!source && (
           <Link href={`/f/${seriesNum}/compare/laps/${analysis.lapId}/webber-suzuka-2009-q3`} style={{ textDecoration: 'none' }}>
             <button style={{
               background: 'transparent', border: '0.5px solid #FF1E56', color: '#FF1E56',
@@ -123,6 +192,7 @@ export default function LapAnalysisPage({
               COMPARE WITH ANOTHER LAP ↗
             </button>
           </Link>
+          )}
           <button style={{
             background: 'transparent', border: '0.5px solid #2a2a2a', color: '#aaa',
             fontFamily: 'var(--font-mono)', fontSize: 10, letterSpacing: 1,
@@ -148,7 +218,7 @@ export default function LapAnalysisPage({
             <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 14 }}>
               <span style={{ width: 6, height: 6, borderRadius: '50%', background: entityHex, display: 'inline-block' }} />
               <span style={{ fontFamily: 'var(--font-mono)', fontSize: 10, letterSpacing: 2, color: '#aaa' }}>
-                CV RECONSTRUCTION · SOURCE VIDEO AVAILABLE
+                {source?.kicker ?? 'CV RECONSTRUCTION · SOURCE VIDEO AVAILABLE'}
               </span>
             </div>
             <p style={{ fontFamily: 'var(--font-mono)', fontSize: 14, color: '#888', margin: '0 0 10px', letterSpacing: 0.5 }}>
@@ -164,7 +234,7 @@ export default function LapAnalysisPage({
               "{analysis.narrative}"
             </p>
             <p style={{ fontFamily: 'var(--font-mono)', fontSize: 9, color: '#555', letterSpacing: 1 }}>
-              RACE NARRATIVE · SECTOR-BY-SECTOR EDITORIAL ANALYSIS
+              {source?.narrativeNote ?? 'RACE NARRATIVE · SECTOR-BY-SECTOR EDITORIAL ANALYSIS'}
             </p>
           </div>
 
@@ -226,16 +296,26 @@ export default function LapAnalysisPage({
                   <stop offset="100%" stopColor="#FF1E56" />
                 </linearGradient>
               </defs>
-              <path
-                d={analysis.racingLinePath}
-                stroke="url(#speedGrad)"
-                strokeWidth={2}
-                fill="none"
-                opacity={0.85}
+              {analysis.racingLineSegments ? (
+                analysis.racingLineSegments.map((seg, i) => (
+                  <path key={i} d={seg.d} stroke={seg.color} strokeWidth={2} fill="none" opacity={0.9} strokeLinecap="round" />
+                ))
+              ) : (
+                <path
+                  d={analysis.racingLinePath}
+                  stroke="url(#speedGrad)"
+                  strokeWidth={2}
+                  fill="none"
+                  opacity={0.85}
+                />
+              )}
+              <circle
+                cx={analysis.trackPoints?.length ? derived.dotPos.cx : 195}
+                cy={analysis.trackPoints?.length ? derived.dotPos.cy : 125}
+                r={4} fill="#fff"
               />
-              <circle cx={195} cy={125} r={4} fill="#fff" />
-              <circle cx={40} cy={230} r={5} fill="#FFD700" />
-              <text x={48} y={228} fill="#FFD700" fontSize={8} fontFamily="monospace" letterSpacing={1}>START/FINISH</text>
+              <circle cx={startPos.cx} cy={startPos.cy} r={5} fill="#FFD700" />
+              <text x={startPos.cx + 8} y={startPos.cy - 2} fill="#FFD700" fontSize={8} fontFamily="monospace" letterSpacing={1}>START/FINISH</text>
               <g>
                 <rect x={295} y={270} width={100} height={22} fill="#080808" rx={3} />
                 <circle cx={303} cy={281} r={3} fill="#378ADD" />
@@ -285,12 +365,48 @@ export default function LapAnalysisPage({
               boxShadow: '0 0 40px #1E3A8A55',
             }}>
               <div style={{ position: 'absolute', inset: 0, background: 'radial-gradient(ellipse at 50% 50%, #1E3A8A33 0%, transparent 70%)' }} />
-              <div style={{ position: 'absolute', inset: 0, display: 'flex', alignItems: 'center', justifyContent: 'center', flexDirection: 'column', gap: 8 }}>
-                <span style={{ fontFamily: 'var(--font-mono)', fontSize: 11, color: '#555', letterSpacing: 2 }}>◉ VIDEO EMBED</span>
+              <div style={{ position: 'absolute', inset: 0, display: 'flex', alignItems: 'center', justifyContent: 'center', flexDirection: 'column', gap: 10, padding: '0 24px', textAlign: 'center' }}>
+                {localVideo && source ? (
+                  <video
+                    ref={videoRef}
+                    src={`/local-videos/${analysis.lapId}.mp4`}
+                    controls
+                    playsInline
+                    preload="auto"
+                    onLoadedMetadata={(e) => {
+                      e.currentTarget.currentTime = lapStartS + (scrubPct / 100) * (analysis.lapTimeMs / 1000)
+                    }}
+                    onPlay={() => setPlaying(true)}
+                    onPause={() => setPlaying(false)}
+                    onSeeked={(e) => {
+                      const pct = ((e.currentTarget.currentTime - lapStartS) / (analysis.lapTimeMs / 1000)) * 100
+                      setScrubPct(Math.min(100, Math.max(0, pct)))
+                    }}
+                    onError={() => setLocalVideo(false)}
+                    style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: 'contain', background: '#000' }}
+                  />
+                ) : source?.videoUrl ? (
+                  <>
+                    <span style={{ fontFamily: 'var(--font-mono)', fontSize: 9, color: '#666', letterSpacing: 1.5 }}>
+                      {(source.videoTitle ?? 'ONBOARD VIDEO').toUpperCase()}
+                    </span>
+                    <a href={source.videoUrl} target="_blank" rel="noopener noreferrer" style={{
+                      fontFamily: 'var(--font-mono)', fontSize: 11, letterSpacing: 1.5, color: '#fff',
+                      border: '0.5px solid #FF1E56', borderRadius: 4, padding: '8px 14px', textDecoration: 'none',
+                    }}>
+                      ▶ WATCH ON YOUTUBE ↗
+                    </a>
+                    <span style={{ fontFamily: 'var(--font-mono)', fontSize: 9, color: '#555', letterSpacing: 1, lineHeight: 1.6 }}>
+                      FORMULA 1 DOES NOT ALLOW THIS VIDEO TO BE EMBEDDED · LAP STARTS {source.lapStartVideoS.toFixed(2)} S IN
+                    </span>
+                  </>
+                ) : (
+                  <span style={{ fontFamily: 'var(--font-mono)', fontSize: 11, color: '#555', letterSpacing: 2 }}>◉ VIDEO EMBED</span>
+                )}
               </div>
               <div style={{ position: 'absolute', top: 12, right: 12, display: 'flex', alignItems: 'center', gap: 6, background: 'rgba(0,0,0,0.7)', padding: '4px 10px', borderRadius: 4, border: '0.5px solid #2a2a2a' }}>
                 <span style={{ width: 6, height: 6, borderRadius: '50%', background: '#5FB87C', display: 'inline-block' }} />
-                <span style={{ fontFamily: 'var(--font-mono)', fontSize: 9, color: '#5FB87C', letterSpacing: 1.5 }}>LIVE SYNC</span>
+                <span style={{ fontFamily: 'var(--font-mono)', fontSize: 9, color: '#5FB87C', letterSpacing: 1.5 }}>{source?.placement ?? 'LIVE SYNC'}</span>
               </div>
             </div>
           </div>
@@ -343,12 +459,26 @@ export default function LapAnalysisPage({
 
         <div style={{ background: '#080808', border: '0.5px solid #1a1a1a', borderRadius: 8, padding: '16px 20px', marginBottom: 12 }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: 16, marginBottom: 16 }}>
-            <button style={{
-              background: '#FF1E56', border: 'none', color: '#fff',
-              fontFamily: 'var(--font-mono)', fontSize: 11, letterSpacing: 1,
-              padding: '8px 16px', borderRadius: 4, cursor: 'pointer', flexShrink: 0,
-            }}>
-              ▶ PLAY
+            <button
+              onClick={() => {
+                const v = videoRef.current
+                if (localVideo && v) {
+                  if (v.paused) {
+                    if (scrubPct >= 100) seekToPct(0)
+                    void v.play()
+                  } else v.pause()
+                  return
+                }
+                if (!playing && scrubPct >= 100) setScrubPct(0)
+                setPlaying(!playing)
+              }}
+              style={{
+                background: '#FF1E56', border: 'none', color: '#fff',
+                fontFamily: 'var(--font-mono)', fontSize: 11, letterSpacing: 1,
+                padding: '8px 16px', borderRadius: 4, cursor: 'pointer', flexShrink: 0,
+              }}
+            >
+              {playing ? '❚❚ PAUSE' : '▶ PLAY'}
             </button>
             <input
               type="range"
@@ -356,7 +486,10 @@ export default function LapAnalysisPage({
               max={100}
               step={0.1}
               value={scrubPct}
-              onChange={(e) => setScrubPct(parseFloat(e.target.value))}
+              onChange={(e) => {
+                if (!localVideo) setPlaying(false)
+                seekToPct(parseFloat(e.target.value))
+              }}
               style={{ flex: 1, accentColor: '#FF1E56', cursor: 'pointer' }}
             />
             <span style={{ fontFamily: 'var(--font-mono)', fontSize: 11, color: '#fff', flexShrink: 0 }}>
@@ -364,7 +497,7 @@ export default function LapAnalysisPage({
             </span>
             <span style={{ fontFamily: 'var(--font-mono)', fontSize: 11, color: '#444', flexShrink: 0 }}>/</span>
             <span style={{ fontFamily: 'var(--font-mono)', fontSize: 11, color: '#666', flexShrink: 0 }}>
-              01:32.160
+              {formatTime(analysis.lapTimeMs)}
             </span>
           </div>
 
@@ -381,6 +514,7 @@ export default function LapAnalysisPage({
                 </div>
                 <svg
                   viewBox="0 0 800 50"
+                  preserveAspectRatio="none"
                   style={{ width: '100%', height: 36, display: 'block' }}
                   aria-hidden="true"
                 >
@@ -407,7 +541,7 @@ export default function LapAnalysisPage({
         </div>
 
         <p style={{ fontFamily: 'var(--font-mono)', fontSize: 9, color: '#444', letterSpacing: 0.5, margin: 0 }}>
-          TELEMETRY SHAPES RECONSTRUCTED FROM BROADCAST VIDEO ANALYSIS · NOT OFFICIAL F1 TIMING DATA
+          {source?.telemetryNote ?? 'TELEMETRY SHAPES RECONSTRUCTED FROM BROADCAST VIDEO ANALYSIS · NOT OFFICIAL F1 TIMING DATA'}
         </p>
       </div>
 
@@ -419,7 +553,10 @@ export default function LapAnalysisPage({
             return (
               <div
                 key={moment.id}
-                onClick={() => setScrubPct(moment.jumpPct)}
+                onClick={() => {
+                  if (!localVideo) setPlaying(false)
+                  seekToPct(moment.jumpPct)
+                }}
                 style={{
                   background: '#080808',
                   border: '0.5px solid #1a1a1a',
@@ -445,6 +582,8 @@ export default function LapAnalysisPage({
         </div>
       </div>
 
+      {/* Lap comparison is still mock-only: its links point at the 2009 Suzuka mock laps. */}
+      {!source && (
       <div style={{ padding: '2rem 1.75rem' }}>
         <div style={{ background: '#080808', border: '0.5px solid #1a1a1a', borderRadius: 8, padding: '24px 28px' }}>
           <p style={{ fontFamily: 'var(--font-mono)', fontSize: 10, color: '#FF1E56', letterSpacing: 2, margin: '0 0 10px' }}>
@@ -467,13 +606,14 @@ export default function LapAnalysisPage({
           </Link>
         </div>
       </div>
+      )}
 
       <div style={{ padding: '1rem 1.75rem 2rem', borderTop: '0.5px solid #1a1a1a', textAlign: 'center' }}>
         <p style={{ fontFamily: 'var(--font-mono)', fontSize: 9, color: '#555', letterSpacing: 1, margin: '0 0 4px' }}>
           CV PIPELINE · {analysis.framesAnalyzed} FRAMES · PROCESSED IN {analysis.processingTimeS}s · VIDEO VIA {analysis.videoSource}
         </p>
         <p style={{ fontFamily: 'var(--font-mono)', fontSize: 9, color: '#444', letterSpacing: 0.5, margin: 0 }}>
-          TELEMETRY RECONSTRUCTED FROM BROADCAST VIDEO · NOT OFFICIAL F1 TIMING DATA
+          {source?.footer ?? 'TELEMETRY RECONSTRUCTED FROM BROADCAST VIDEO · NOT OFFICIAL F1 TIMING DATA'}
         </p>
       </div>
 
