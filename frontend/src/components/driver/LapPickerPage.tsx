@@ -1,7 +1,8 @@
 'use client'
 
-import { useState, useMemo } from 'react'
+import { Fragment, useState, useMemo } from 'react'
 import Link from 'next/link'
+import LapCardTrack from '@/components/driver/LapCardTrack'
 import type { FeaturedLap, LapRecord } from '@/lib/types'
 
 interface Props {
@@ -14,6 +15,11 @@ interface Props {
   totalLaps: number
   featuredLaps: FeaturedLap[]
   lapRecords: LapRecord[]
+  // Optional copy for drivers with laps built from official timing; the mock text is the fallback.
+  eraChips?: string[]
+  intro?: string
+  introSub?: string
+  featuredCaption?: string
 }
 
 const ERA_CHIPS = ["'07–'08 TR", "'09–'14 RB", "'15–'20 FER", "'21–'22 AM"]
@@ -53,6 +59,7 @@ function FilterChip({ label, active, color, onClick }: { label: string; active: 
 export default function LapPickerPage({
   driverName, driverShortName, driverId, series, seriesNum,
   entityHex, totalLaps, featuredLaps, lapRecords,
+  eraChips = ERA_CHIPS, intro, introSub, featuredCaption,
 }: Props) {
   const [seasonFilter, setSeasonFilter] = useState('ALL')
   const [sessionFilter, setSessionFilter] = useState('ALL')
@@ -140,10 +147,10 @@ export default function LapPickerPage({
             Pick a lap to reconstruct.
           </h1>
           <p style={{ fontSize: 14, color: '#888', lineHeight: 1.7, margin: '0 0 8px', maxWidth: 540 }}>
-            {totalLaps.toLocaleString()} {driverShortName} laps have been analyzed from onboard video using computer vision. Steering, braking, throttle, and racing-line data reconstructed frame-by-frame. Pick one to see the full breakdown.
+            {intro ?? `${totalLaps.toLocaleString()} ${driverShortName} laps have been analyzed from onboard video using computer vision. Steering, braking, throttle, and racing-line data reconstructed frame-by-frame. Pick one to see the full breakdown.`}
           </p>
           <p style={{ fontFamily: 'var(--font-mono)', fontSize: 10, color: '#555', letterSpacing: 1 }}>
-            CV PIPELINE · V2.3 · UPDATED BI-WEEKLY
+            {introSub ?? 'CV PIPELINE · V2.3 · UPDATED BI-WEEKLY'}
           </p>
         </div>
       </div>
@@ -159,7 +166,7 @@ export default function LapPickerPage({
               <p style={{ fontFamily: 'var(--font-mono)', fontSize: 9, color: '#888', letterSpacing: 0.5, margin: '0 0 8px' }}>SEASON</p>
               <div style={{ display: 'flex', flexWrap: 'wrap', gap: 4 }}>
                 <FilterChip label="ALL" active={seasonFilter === 'ALL'} color={activeColor} onClick={() => setSeasonFilter('ALL')} />
-                {ERA_CHIPS.map(era => (
+                {eraChips.map(era => (
                   <FilterChip key={era} label={era} active={seasonFilter === era} color={activeColor} onClick={() => setSeasonFilter(era)} />
                 ))}
               </div>
@@ -213,27 +220,32 @@ export default function LapPickerPage({
             <div style={{ display: 'flex', gap: 4, fontFamily: 'var(--font-mono)', fontSize: 10 }}>
               <span style={{ color: '#666' }}>SORT:</span>
               {(['FEATURED', 'CHRONOLOGICAL', 'FASTEST'] as const).map((mode, i) => (
-                <>
-                  {i > 0 && <span key={`sep-${mode}`} style={{ color: '#333' }}>·</span>}
+                <Fragment key={mode}>
+                  {i > 0 && <span style={{ color: '#333' }}>·</span>}
                   <span
-                    key={mode}
                     onClick={() => setSortMode(mode)}
                     style={{ color: sortMode === mode ? activeColor : '#aaa', cursor: 'pointer' }}
                   >
                     {mode}
                   </span>
-                </>
+                </Fragment>
               ))}
             </div>
           </div>
         </div>
       </div>
 
+      <style>{`
+        .lp-card { transition: transform 0.2s ease; }
+        .lp-card:hover { transform: translateY(-2px); }
+      `}</style>
+
       {/* Featured laps */}
+      {featuredLaps.length > 0 && (
       <div style={{ padding: '0 1.75rem 2rem' }}>
         <p style={{ fontFamily: 'var(--font-mono)', fontSize: 10, letterSpacing: 2, color: activeColor, margin: '0 0 6px' }}>FEATURED LAPS</p>
         <p style={{ fontSize: 13, color: '#888', margin: '0 0 18px', maxWidth: 520, lineHeight: 1.6 }}>
-          Career-defining laps, curated. Each has been analyzed in depth — click to see the reconstruction.
+          {featuredCaption ?? 'Career-defining laps, curated. Each has been analyzed in depth — click to see the reconstruction.'}
         </p>
         <div style={{ display: 'grid', gridTemplateColumns: '1.4fr 1fr 1fr', gap: 12 }}>
           {featuredLaps.map((lap, idx) => (
@@ -243,24 +255,47 @@ export default function LapPickerPage({
               style={{ textDecoration: 'none', color: 'inherit', display: 'block', ...(lap.featured ? { gridRow: 'span 2' } : {}) }}
             >
             <div
+              className="lp-card"
               style={{
                 aspectRatio: '16/10',
                 background: `linear-gradient(135deg, #000814, #000)`,
                 border: `${idx === 0 ? '1px' : '0.5px'} solid ${lap.borderColor}`,
-                borderRadius: 8, overflow: 'hidden', position: 'relative',
+                borderRadius: 10, overflow: 'hidden', position: 'relative',
                 cursor: 'pointer',
               }}
             >
-              <div style={{ position: 'absolute', inset: 0, background: `radial-gradient(ellipse at 40% 40%, ${lap.glowColor} 0%, transparent 60%)`, opacity: 0.55 }} />
+              {lap.svgFit !== 'meet' && (
+                <div style={{ position: 'absolute', inset: 0, background: `radial-gradient(ellipse at 40% 40%, ${lap.glowColor} 0%, transparent 60%)`, opacity: 0.55 }} />
+              )}
+              {/* Faint dot grid, fading out towards the edges */}
+              <div style={{
+                position: 'absolute', inset: 0,
+                backgroundImage: 'radial-gradient(rgba(255,255,255,0.07) 1px, transparent 1px)',
+                backgroundSize: '14px 14px',
+                maskImage: 'radial-gradient(ellipse at 50% 45%, #000 25%, transparent 80%)',
+                WebkitMaskImage: 'radial-gradient(ellipse at 50% 45%, #000 25%, transparent 80%)',
+              }} />
               <div style={{ position: 'absolute', inset: 0, background: 'radial-gradient(circle at 50% 50%, transparent 35%, #000 92%)' }} />
-              <svg
-                viewBox={lap.svgViewBox ?? '0 0 400 225'}
-                preserveAspectRatio="xMidYMid slice"
-                style={{ position: 'absolute', inset: 0, width: '100%', height: '100%' }}
-                aria-hidden="true"
-              >
-                <path d={lap.svgPath} stroke="#FF1E56" strokeWidth={lap.featured ? 1.8 : 1.5} fill="none" opacity={lap.featured ? 0.85 : 0.8} />
-              </svg>
+              {/* A track outline ("meet") sits in the band between the badges and the title, fitted like
+                  the venues page; the default trace fills the card. */}
+              <div style={lap.svgFit === 'meet'
+                ? { position: 'absolute', top: lap.featured ? 46 : 40, bottom: lap.featured ? 88 : 70, left: 16, right: 16 }
+                : { position: 'absolute', inset: 0 }}>
+                {lap.svgFit === 'meet' ? (
+                  <LapCardTrack d={lap.svgPath} color={lap.borderColor} strokeWidth={lap.featured ? 2.4 : 2} />
+                ) : (
+                  <svg
+                    viewBox={lap.svgViewBox ?? '0 0 400 225'}
+                    preserveAspectRatio="xMidYMid slice"
+                    style={{ display: 'block', width: '100%', height: '100%' }}
+                    aria-hidden="true"
+                  >
+                    <path d={lap.svgPath} stroke="#FF1E56" strokeWidth={lap.featured ? 1.8 : 1.5} fill="none" opacity={lap.featured ? 0.85 : 0.8} />
+                  </svg>
+                )}
+              </div>
+              {/* Dark fade behind the title block */}
+              <div style={{ position: 'absolute', left: 0, right: 0, bottom: 0, height: '45%', background: 'linear-gradient(to top, rgba(0,0,0,0.85), transparent)' }} />
               <div style={{ position: 'absolute', top: lap.featured ? 14 : 12, left: 14, display: 'flex', gap: 6 }}>
                 {lap.badges.map(b => <Badge key={b.label} label={b.label} color={b.color} />)}
               </div>
@@ -274,6 +309,8 @@ export default function LapPickerPage({
           ))}
         </div>
       </div>
+
+      )}
 
       {/* All analyzed laps */}
       <div style={{ padding: '0 1.75rem 2rem' }}>
@@ -293,7 +330,7 @@ export default function LapPickerPage({
 
           {filtered.length === 0 ? (
             <div style={{ padding: '24px 20px', textAlign: 'center', fontFamily: 'var(--font-mono)', fontSize: 10, color: '#444' }}>
-              NO LAPS MATCH CURRENT FILTERS
+              {lapRecords.length === 0 ? 'NO LAPS YET' : 'NO LAPS MATCH CURRENT FILTERS'}
             </div>
           ) : (
             filtered.map((row, idx) => (
@@ -327,6 +364,7 @@ export default function LapPickerPage({
             ))
           )}
 
+          {totalLaps > lapRecords.length && (
           <div style={{ padding: '12px 20px', textAlign: 'center', borderTop: '0.5px solid #1a1a1a' }}>
             <button style={{
               background: 'transparent', border: '0.5px solid #2a2a2a', color: '#aaa',
@@ -336,6 +374,7 @@ export default function LapPickerPage({
               LOAD MORE · {(totalLaps - lapRecords.length).toLocaleString()} REMAINING ↗
             </button>
           </div>
+          )}
         </div>
       </div>
 

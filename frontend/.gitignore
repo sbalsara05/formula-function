@@ -39,3 +39,6 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# Local copies of videos for personal viewing in `npm run dev` only (never committed or deployed)
+/public/local-videos/

@@ -24,7 +24,7 @@ export const SERIES_COLOR_VAR: Record<Series, string> = {
 
 export const SIGNATURE_AXES: Record<Series, string[]> = {
   f1: [
-    "Steering Smoothness",
+    "Driving Smoothness",
     "Entry Aggression",
     "Tyre Management",
     "Throttle Application",

@@ -3,7 +3,7 @@
 import { useState } from 'react'
 import Link from 'next/link'
 import RadarChart from './RadarChart'
-import { COHORT_COPY, COHORT_ORDER } from '@/lib/signature-copy'
+import { COHORT_COPY, COHORT_ORDER, RACE_AXES_NOTE } from '@/lib/signature-copy'
 import type { DrivingSignature, Series, SignatureCohortKey } from '@/lib/types'
 
 const COHORT_OPTIONS = COHORT_ORDER.map((key) => ({ key, pill: COHORT_COPY[key].pill }))
@@ -49,6 +49,10 @@ function CalculationExplainer({ signature, selected, metricsHref }: {
           <p style={MONO_LABEL}>THE COMPARISON · {COHORT_COPY[selected].pill}</p>
           <p style={EXPLAINER_TEXT}>{COHORT_COPY[selected].description} Drawn as the dashed shape.</p>
         </div>
+      </div>
+      <div style={{ borderTop: '0.5px solid #1a1a1a', paddingTop: 16, marginTop: 4 }}>
+        <p style={MONO_LABEL}>RACE AXES · READ WITH CARE</p>
+        <p style={{ ...EXPLAINER_TEXT, maxWidth: 760 }}>{RACE_AXES_NOTE}</p>
       </div>
       {metricsHref && (
         <Link
@@ -163,7 +167,7 @@ export default function DrivingSignatureModule({
                   THE FINGERPRINT
                 </p>
                 <p style={{ fontSize: 15, color: '#ccc', margin: 0, fontWeight: 400 }}>
-                  Six-axis breakdown: steering smoothness, entry aggression, tyre management, throttle application, braking, and consistency.
+                  Six-axis breakdown: {signature.axes.map((a) => a.label.toLowerCase()).join(', ').replace(/, ([^,]*)$/, ', and $1')}.
                 </p>
               </div>
               <div style={{ fontFamily: 'var(--font-mono)', fontSize: 9, color: '#666', letterSpacing: 1, whiteSpace: 'nowrap' }}>

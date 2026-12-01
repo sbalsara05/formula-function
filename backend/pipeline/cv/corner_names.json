@@ -1,0 +1,800 @@
+{
+ "_doc": "Sourced corner names per circuit key (OpenF1 / MultiViewer circuit_key), matched to F1's official corner numbering. Researched Dec 2026 from formula1.com corner guides, official circuit sites and Wikipedia. A turn without an entry shows its number only. Never add a name without a source.",
+ "9": {
+  "circuit": "Austin",
+  "corners": {
+   "1": {
+    "name": "Big Red",
+    "source": "https://circuitoftheamericas.com/blog/2024/2/16/what-your-favorite-cota-turn-says-about-you/"
+   },
+   "3": {
+    "name": "The Esses",
+    "source": "https://circuitoftheamericas.com/blog/2024/2/16/what-your-favorite-cota-turn-says-about-you/"
+   },
+   "4": {
+    "name": "The Esses",
+    "source": "https://circuitoftheamericas.com/blog/2024/2/16/what-your-favorite-cota-turn-says-about-you/"
+   },
+   "5": {
+    "name": "The Esses",
+    "source": "https://circuitoftheamericas.com/blog/2024/2/16/what-your-favorite-cota-turn-says-about-you/"
+   },
+   "6": {
+    "name": "The Esses",
+    "source": "https://www.formula1.com/en/latest/article/trackside-performance-analysis-threading-the-needle-through-cotas.3jJMyAGUzFamFVyVatDOxz"
+   },
+   "11": {
+    "name": "Bobby Pin",
+    "source": "https://circuitoftheamericas.com/blog/2024/2/16/what-your-favorite-cota-turn-says-about-you/"
+   },
+   "20": {
+    "name": "The Andretti",
+    "source": "https://circuitoftheamericas.com/blog/2024/2/16/what-your-favorite-cota-turn-says-about-you/"
+   }
+  },
+  "notes": "Names from the circuit's official site; T6 in the Esses per formula1.com."
+ },
+ "144": {
+  "circuit": "Baku",
+  "corners": {
+   "8": {
+    "name": "Old Town",
+    "source": "https://www.formula1.com/en/latest/article/circuit-guide-everything-you-need-to-know-about-the-baku-city-circuit.320UGBNQu2ALdgAtax1gRn"
+   },
+   "9": {
+    "name": "Old Town",
+    "source": "https://www.formula1.com/en/latest/article/circuit-guide-everything-you-need-to-know-about-the-baku-city-circuit.320UGBNQu2ALdgAtax1gRn"
+   }
+  },
+  "notes": "F1.com calls Turns 8-9 the Old Town complex (a section name)."
+ },
+ "15": {
+  "circuit": "Catalunya",
+  "corners": {},
+  "notes": "Only sponsor-derived names on Wikipedia, not confirmed on the official circuit map; left out."
+ },
+ "4": {
+  "circuit": "Hungaroring",
+  "corners": {
+   "1": {
+    "name": "Piquet",
+    "source": "https://hungaroring.hu/site/en/media/news/the-hungarorings-corners-have-officially-been-named"
+   },
+   "2": {
+    "name": "Hamilton",
+    "source": "https://hungaroring.hu/site/en/media/news/the-hungarorings-corners-have-officially-been-named"
+   },
+   "3": {
+    "name": "Spring",
+    "source": "https://hungaroring.hu/site/en/media/news/the-hungarorings-corners-have-officially-been-named"
+   },
+   "4": {
+    "name": "Mansell",
+    "source": "https://hungaroring.hu/site/en/media/news/the-hungarorings-corners-have-officially-been-named"
+   },
+   "5": {
+    "name": "Mogyoród",
+    "source": "https://hungaroring.hu/site/en/media/news/the-hungarorings-corners-have-officially-been-named"
+   },
+   "6": {
+    "name": "Driving Center",
+    "source": "https://hungaroring.hu/site/en/media/news/the-hungarorings-corners-have-officially-been-named"
+   },
+   "7": {
+    "name": "Driving Center",
+    "source": "https://hungaroring.hu/site/en/media/news/the-hungarorings-corners-have-officially-been-named"
+   },
+   "8": {
+    "name": "Buda",
+    "source": "https://hungaroring.hu/site/en/media/news/the-hungarorings-corners-have-officially-been-named"
+   },
+   "9": {
+    "name": "Pest",
+    "source": "https://hungaroring.hu/site/en/media/news/the-hungarorings-corners-have-officially-been-named"
+   },
+   "10": {
+    "name": "Danube",
+    "source": "https://hungaroring.hu/site/en/media/news/the-hungarorings-corners-have-officially-been-named"
+   },
+   "11": {
+    "name": "Alesi",
+    "source": "https://hungaroring.hu/site/en/media/news/the-hungarorings-corners-have-officially-been-named"
+   },
+   "12": {
+    "name": "Schumacher",
+    "source": "https://hungaroring.hu/site/en/media/news/the-hungarorings-corners-have-officially-been-named"
+   },
+   "13": {
+    "name": "Senna",
+    "source": "https://hungaroring.hu/site/en/media/news/the-hungarorings-corners-have-officially-been-named"
+   },
+   "14": {
+    "name": "Szisz",
+    "source": "https://hungaroring.hu/site/en/media/news/the-hungarorings-corners-have-officially-been-named"
+   }
+  },
+  "notes": "Official names announced July 2026 (circuit numbers 1-14); mapped to F1's integer turns, with the 1A and 12A kinks unnamed. Mapping not confirmed by a source."
+ },
+ "6": {
+  "circuit": "Imola",
+  "corners": {
+   "2": {
+    "name": "Tamburello",
+    "source": "https://commons.wikimedia.org/wiki/File:Imola_2009.svg"
+   },
+   "3": {
+    "name": "Tamburello",
+    "source": "https://commons.wikimedia.org/wiki/File:Imola_2009.svg"
+   },
+   "4": {
+    "name": "Tamburello",
+    "source": "https://commons.wikimedia.org/wiki/File:Imola_2009.svg"
+   },
+   "5": {
+    "name": "Villeneuve",
+    "source": "https://commons.wikimedia.org/wiki/File:Imola_2009.svg"
+   },
+   "6": {
+    "name": "Villeneuve",
+    "source": "https://commons.wikimedia.org/wiki/File:Imola_2009.svg"
+   },
+   "7": {
+    "name": "Tosa",
+    "source": "https://commons.wikimedia.org/wiki/File:Imola_2009.svg"
+   },
+   "9": {
+    "name": "Piratella",
+    "source": "https://commons.wikimedia.org/wiki/File:Imola_2009.svg"
+   },
+   "11": {
+    "name": "Acque Minerali",
+    "source": "https://commons.wikimedia.org/wiki/File:Imola_2009.svg"
+   },
+   "12": {
+    "name": "Acque Minerali",
+    "source": "https://commons.wikimedia.org/wiki/File:Imola_2009.svg"
+   },
+   "14": {
+    "name": "Variante Alta",
+    "source": "https://commons.wikimedia.org/wiki/File:Imola_2009.svg"
+   },
+   "15": {
+    "name": "Variante Alta",
+    "source": "https://commons.wikimedia.org/wiki/File:Imola_2009.svg"
+   },
+   "17": {
+    "name": "Rivazza",
+    "source": "https://commons.wikimedia.org/wiki/File:Imola_2009.svg"
+   },
+   "18": {
+    "name": "Rivazza",
+    "source": "https://commons.wikimedia.org/wiki/File:Imola_2009.svg"
+   }
+  },
+  "notes": "Wikipedia map (Imola_2009.svg), numbered to the current 19-turn layout."
+ },
+ "14": {
+  "circuit": "Interlagos",
+  "corners": {
+   "1": {
+    "name": "S do Senna",
+    "source": "https://en.wikipedia.org/wiki/Interlagos_Circuit"
+   },
+   "2": {
+    "name": "S do Senna",
+    "source": "https://en.wikipedia.org/wiki/Interlagos_Circuit"
+   },
+   "3": {
+    "name": "Curva do Sol",
+    "source": "https://en.wikipedia.org/wiki/Interlagos_Circuit"
+   },
+   "4": {
+    "name": "Descida do Lago",
+    "source": "https://en.wikipedia.org/wiki/Interlagos_Circuit"
+   },
+   "5": {
+    "name": "Descida do Lago",
+    "source": "https://en.wikipedia.org/wiki/Interlagos_Circuit"
+   },
+   "6": {
+    "name": "Ferradura",
+    "source": "https://en.wikipedia.org/wiki/Interlagos_Circuit"
+   },
+   "7": {
+    "name": "Ferradura",
+    "source": "https://en.wikipedia.org/wiki/Interlagos_Circuit"
+   },
+   "8": {
+    "name": "Laranjinha",
+    "source": "https://en.wikipedia.org/wiki/Interlagos_Circuit"
+   },
+   "9": {
+    "name": "Pinheirinho",
+    "source": "https://en.wikipedia.org/wiki/Interlagos_Circuit"
+   },
+   "10": {
+    "name": "Bico de Pato",
+    "source": "https://en.wikipedia.org/wiki/Interlagos_Circuit"
+   },
+   "11": {
+    "name": "Mergulho",
+    "source": "https://en.wikipedia.org/wiki/Interlagos_Circuit"
+   },
+   "12": {
+    "name": "Junção",
+    "source": "https://en.wikipedia.org/wiki/Interlagos_Circuit"
+   },
+   "13": {
+    "name": "Café",
+    "source": "https://en.wikipedia.org/wiki/Interlagos_Circuit"
+   },
+   "14": {
+    "name": "Subida dos Boxes",
+    "source": "https://en.wikipedia.org/wiki/Interlagos_Circuit"
+   },
+   "15": {
+    "name": "Arquibancadas",
+    "source": "https://en.wikipedia.org/wiki/Interlagos_Circuit"
+   }
+  },
+  "notes": "Wikipedia's list of corners, numbered to the current layout."
+ },
+ "149": {
+  "circuit": "Jeddah",
+  "corners": {},
+  "notes": "No sourced corner names."
+ },
+ "152": {
+  "circuit": "Las Vegas",
+  "corners": {},
+  "notes": "No sourced corner names."
+ },
+ "150": {
+  "circuit": "Lusail",
+  "corners": {},
+  "notes": "No sourced corner names."
+ },
+ "10": {
+  "circuit": "Melbourne",
+  "corners": {},
+  "notes": "Driver-name labels exist on a pre-2022 map but placements disagree between sources; left out."
+ },
+ "65": {
+  "circuit": "Mexico City",
+  "corners": {
+   "1": {
+    "name": "Moisés Solana",
+    "source": "https://mexicogp.mx/wp-content/uploads/files_mf/1664897614221003NombredelascurvasyrectasAHR.pdf"
+   },
+   "2": {
+    "name": "Moisés Solana",
+    "source": "https://mexicogp.mx/wp-content/uploads/files_mf/1664897614221003NombredelascurvasyrectasAHR.pdf"
+   },
+   "3": {
+    "name": "Moisés Solana",
+    "source": "https://mexicogp.mx/wp-content/uploads/files_mf/1664897614221003NombredelascurvasyrectasAHR.pdf"
+   },
+   "6": {
+    "name": "Recorte Rebaque",
+    "source": "https://mexicogp.mx/wp-content/uploads/files_mf/1664897614221003NombredelascurvasyrectasAHR.pdf"
+   },
+   "12": {
+    "name": "Adrián Fernández",
+    "source": "https://mexicogp.mx/wp-content/uploads/files_mf/1664897614221003NombredelascurvasyrectasAHR.pdf"
+   },
+   "17": {
+    "name": "Nigel Mansell",
+    "source": "https://mexicogp.mx/wp-content/uploads/files_mf/1664897614221003NombredelascurvasyrectasAHR.pdf"
+   }
+  },
+  "notes": "Official Mexico GP naming release (Oct 2022). Wikipedia calls T17 part of the Peraltada."
+ },
+ "151": {
+  "circuit": "Miami",
+  "corners": {},
+  "notes": "No sourced corner names."
+ },
+ "22": {
+  "circuit": "Monte Carlo",
+  "corners": {
+   "1": {
+    "name": "Sainte Dévote",
+    "source": "https://www.formula1.com/en/latest/article/explained-how-every-monaco-corner-got-its-name.5ClYqWmfpeUpsRJA6mDNaX"
+   },
+   "2": {
+    "name": "Beau Rivage",
+    "source": "https://www.formula1.com/en/latest/article/explained-how-every-monaco-corner-got-its-name.5ClYqWmfpeUpsRJA6mDNaX"
+   },
+   "3": {
+    "name": "Massenet",
+    "source": "https://www.formula1.com/en/latest/article/explained-how-every-monaco-corner-got-its-name.5ClYqWmfpeUpsRJA6mDNaX"
+   },
+   "4": {
+    "name": "Casino Square",
+    "source": "https://www.formula1.com/en/latest/article/explained-how-every-monaco-corner-got-its-name.5ClYqWmfpeUpsRJA6mDNaX"
+   },
+   "5": {
+    "name": "Mirabeau Haute",
+    "source": "https://commons.wikimedia.org/wiki/File:Monte_Carlo_Formula_1_track_map.svg"
+   },
+   "6": {
+    "name": "Fairmont Hairpin",
+    "source": "https://www.formula1.com/en/latest/article/explained-how-every-monaco-corner-got-its-name.5ClYqWmfpeUpsRJA6mDNaX"
+   },
+   "7": {
+    "name": "Mirabeau Bas",
+    "source": "https://commons.wikimedia.org/wiki/File:Monte_Carlo_Formula_1_track_map.svg"
+   },
+   "8": {
+    "name": "Portier",
+    "source": "https://www.formula1.com/en/latest/article/explained-how-every-monaco-corner-got-its-name.5ClYqWmfpeUpsRJA6mDNaX"
+   },
+   "9": {
+    "name": "Tunnel",
+    "source": "https://www.formula1.com/en/latest/article/explained-how-every-monaco-corner-got-its-name.5ClYqWmfpeUpsRJA6mDNaX"
+   },
+   "10": {
+    "name": "Nouvelle Chicane",
+    "source": "https://www.formula1.com/en/latest/article/explained-how-every-monaco-corner-got-its-name.5ClYqWmfpeUpsRJA6mDNaX"
+   },
+   "11": {
+    "name": "Nouvelle Chicane",
+    "source": "https://www.formula1.com/en/latest/article/explained-how-every-monaco-corner-got-its-name.5ClYqWmfpeUpsRJA6mDNaX"
+   },
+   "12": {
+    "name": "Tabac",
+    "source": "https://www.formula1.com/en/latest/article/explained-how-every-monaco-corner-got-its-name.5ClYqWmfpeUpsRJA6mDNaX"
+   },
+   "13": {
+    "name": "Swimming Pool",
+    "source": "https://www.formula1.com/en/latest/article/explained-how-every-monaco-corner-got-its-name.5ClYqWmfpeUpsRJA6mDNaX"
+   },
+   "14": {
+    "name": "Swimming Pool",
+    "source": "https://www.formula1.com/en/latest/article/explained-how-every-monaco-corner-got-its-name.5ClYqWmfpeUpsRJA6mDNaX"
+   },
+   "15": {
+    "name": "Swimming Pool",
+    "source": "https://www.formula1.com/en/latest/article/explained-how-every-monaco-corner-got-its-name.5ClYqWmfpeUpsRJA6mDNaX"
+   },
+   "16": {
+    "name": "Swimming Pool",
+    "source": "https://www.formula1.com/en/latest/article/explained-how-every-monaco-corner-got-its-name.5ClYqWmfpeUpsRJA6mDNaX"
+   },
+   "18": {
+    "name": "La Rascasse",
+    "source": "https://www.formula1.com/en/latest/article/explained-how-every-monaco-corner-got-its-name.5ClYqWmfpeUpsRJA6mDNaX"
+   },
+   "19": {
+    "name": "Antony Noghès",
+    "source": "https://www.formula1.com/en/latest/article/explained-how-every-monaco-corner-got-its-name.5ClYqWmfpeUpsRJA6mDNaX"
+   }
+  },
+  "notes": "formula1.com 'How every Monaco corner got its name'; T17 has no name per that article."
+ },
+ "23": {
+  "circuit": "Montreal",
+  "corners": {
+   "1": {
+    "name": "Senna S",
+    "source": "https://en.wikipedia.org/wiki/Circuit_Gilles_Villeneuve"
+   },
+   "2": {
+    "name": "Senna S",
+    "source": "https://en.wikipedia.org/wiki/Circuit_Gilles_Villeneuve"
+   },
+   "8": {
+    "name": "Pont de la Concorde",
+    "source": "https://en.wikipedia.org/wiki/Circuit_Gilles_Villeneuve"
+   },
+   "10": {
+    "name": "L'Épingle",
+    "source": "https://en.wikipedia.org/wiki/Circuit_Gilles_Villeneuve"
+   },
+   "14": {
+    "name": "Wall of Champions",
+    "source": "https://en.wikipedia.org/wiki/Circuit_Gilles_Villeneuve"
+   }
+  },
+  "notes": "Wikipedia; T10 is the hairpin (L'Épingle)."
+ },
+ "39": {
+  "circuit": "Monza",
+  "corners": {
+   "1": {
+    "name": "Prima Variante",
+    "source": "https://www.formula1.com/en/latest/article/explained-how-every-corner-at-monza-got-its-name.53lIthEwI2Ko9BC8YRnuZK"
+   },
+   "2": {
+    "name": "Prima Variante",
+    "source": "https://www.formula1.com/en/latest/article/explained-how-every-corner-at-monza-got-its-name.53lIthEwI2Ko9BC8YRnuZK"
+   },
+   "3": {
+    "name": "Biassono",
+    "source": "https://www.formula1.com/en/latest/article/explained-how-every-corner-at-monza-got-its-name.53lIthEwI2Ko9BC8YRnuZK"
+   },
+   "4": {
+    "name": "Seconda Variante",
+    "source": "https://www.formula1.com/en/latest/article/explained-how-every-corner-at-monza-got-its-name.53lIthEwI2Ko9BC8YRnuZK"
+   },
+   "5": {
+    "name": "Seconda Variante",
+    "source": "https://www.formula1.com/en/latest/article/explained-how-every-corner-at-monza-got-its-name.53lIthEwI2Ko9BC8YRnuZK"
+   },
+   "6": {
+    "name": "Lesmo 1",
+    "source": "https://www.formula1.com/en/latest/article/explained-how-every-corner-at-monza-got-its-name.53lIthEwI2Ko9BC8YRnuZK"
+   },
+   "7": {
+    "name": "Lesmo 2",
+    "source": "https://www.formula1.com/en/latest/article/explained-how-every-corner-at-monza-got-its-name.53lIthEwI2Ko9BC8YRnuZK"
+   },
+   "8": {
+    "name": "Variante Ascari",
+    "source": "https://www.formula1.com/en/latest/article/explained-how-every-corner-at-monza-got-its-name.53lIthEwI2Ko9BC8YRnuZK"
+   },
+   "9": {
+    "name": "Variante Ascari",
+    "source": "https://www.formula1.com/en/latest/article/explained-how-every-corner-at-monza-got-its-name.53lIthEwI2Ko9BC8YRnuZK"
+   },
+   "10": {
+    "name": "Variante Ascari",
+    "source": "https://www.formula1.com/en/latest/article/explained-how-every-corner-at-monza-got-its-name.53lIthEwI2Ko9BC8YRnuZK"
+   },
+   "11": {
+    "name": "Parabolica",
+    "source": "https://www.formula1.com/en/latest/article/explained-how-every-corner-at-monza-got-its-name.53lIthEwI2Ko9BC8YRnuZK"
+   }
+  },
+  "notes": "formula1.com corner guide headings; T11 is shown by its common name Parabolica (formula1.com heads it Curva Alboreto)."
+ },
+ "63": {
+  "circuit": "Sakhir",
+  "corners": {
+   "1": {
+    "name": "Michael Schumacher",
+    "source": "https://www.formula1.com/en/latest/article/bahrain-to-name-first-corner-after-schumacher.uGWCv5Gk0wOb15L1zMrc0"
+   }
+  },
+  "notes": "Turn 1 named after Michael Schumacher in 2014."
+ },
+ "49": {
+  "circuit": "Shanghai",
+  "corners": {},
+  "notes": "No sourced corner names."
+ },
+ "2": {
+  "circuit": "Silverstone",
+  "corners": {
+   "1": {
+    "name": "Abbey",
+    "source": "https://www.formula1.com/en/latest/article/explained-how-every-silverstone-corner-got-its-name.idMlxFC2gfN2ApcPmifxN"
+   },
+   "2": {
+    "name": "Farm",
+    "source": "https://www.formula1.com/en/latest/article/explained-how-every-silverstone-corner-got-its-name.idMlxFC2gfN2ApcPmifxN"
+   },
+   "3": {
+    "name": "Village",
+    "source": "https://www.formula1.com/en/latest/article/explained-how-every-silverstone-corner-got-its-name.idMlxFC2gfN2ApcPmifxN"
+   },
+   "4": {
+    "name": "The Loop",
+    "source": "https://www.formula1.com/en/latest/article/explained-how-every-silverstone-corner-got-its-name.idMlxFC2gfN2ApcPmifxN"
+   },
+   "5": {
+    "name": "Aintree",
+    "source": "https://www.formula1.com/en/latest/article/explained-how-every-silverstone-corner-got-its-name.idMlxFC2gfN2ApcPmifxN"
+   },
+   "6": {
+    "name": "Brooklands",
+    "source": "https://www.formula1.com/en/latest/article/explained-how-every-silverstone-corner-got-its-name.idMlxFC2gfN2ApcPmifxN"
+   },
+   "7": {
+    "name": "Luffield",
+    "source": "https://www.formula1.com/en/latest/article/explained-how-every-silverstone-corner-got-its-name.idMlxFC2gfN2ApcPmifxN"
+   },
+   "8": {
+    "name": "Woodcote",
+    "source": "https://www.formula1.com/en/latest/article/explained-how-every-silverstone-corner-got-its-name.idMlxFC2gfN2ApcPmifxN"
+   },
+   "9": {
+    "name": "Copse",
+    "source": "https://www.formula1.com/en/latest/article/explained-how-every-silverstone-corner-got-its-name.idMlxFC2gfN2ApcPmifxN"
+   },
+   "10": {
+    "name": "Maggotts",
+    "source": "https://www.formula1.com/en/latest/article/whats-in-a-name-the-history-behind-silverstones-iconic-corners.4Q3miKVCXBkz5rKtyYnL5z"
+   },
+   "11": {
+    "name": "Maggotts–Becketts",
+    "source": "https://en.wikipedia.org/wiki/Silverstone_Circuit"
+   },
+   "12": {
+    "name": "Maggotts–Becketts",
+    "source": "https://en.wikipedia.org/wiki/Silverstone_Circuit"
+   },
+   "13": {
+    "name": "Maggotts–Becketts",
+    "source": "https://en.wikipedia.org/wiki/Silverstone_Circuit"
+   },
+   "14": {
+    "name": "Chapel",
+    "source": "https://en.wikipedia.org/wiki/Silverstone_Circuit"
+   },
+   "15": {
+    "name": "Stowe",
+    "source": "https://www.formula1.com/en/latest/article/explained-how-every-silverstone-corner-got-its-name.idMlxFC2gfN2ApcPmifxN"
+   },
+   "16": {
+    "name": "Vale",
+    "source": "https://www.formula1.com/en/latest/article/explained-how-every-silverstone-corner-got-its-name.idMlxFC2gfN2ApcPmifxN"
+   },
+   "17": {
+    "name": "Club",
+    "source": "https://www.formula1.com/en/latest/article/explained-how-every-silverstone-corner-got-its-name.idMlxFC2gfN2ApcPmifxN"
+   },
+   "18": {
+    "name": "Club",
+    "source": "https://www.formula1.com/en/latest/article/explained-how-every-silverstone-corner-got-its-name.idMlxFC2gfN2ApcPmifxN"
+   }
+  },
+  "notes": "formula1.com corner guides; T11-13 carry the combined Maggotts–Becketts name (no source splits them)."
+ },
+ "61": {
+  "circuit": "Singapore",
+  "corners": {
+   "1": {
+    "name": "Sheares",
+    "source": "https://en.wikipedia.org/wiki/Marina_Bay_Street_Circuit"
+   },
+   "7": {
+    "name": "Memorial",
+    "source": "https://en.wikipedia.org/wiki/Marina_Bay_Street_Circuit"
+   }
+  },
+  "notes": "2009 fan-competition names, rarely used; old T10 Singapore Sling chicane removed in 2013."
+ },
+ "7": {
+  "circuit": "Spa-Francorchamps",
+  "corners": {
+   "1": {
+    "name": "La Source",
+    "source": "https://www.formula1.com/en/latest/article/explained-how-every-corner-at-the-circuit-de-spa-francorchamps-got-its-name.1o6cyXf5F6q9VFFcgMqTqs"
+   },
+   "2": {
+    "name": "Eau Rouge",
+    "source": "https://en.wikipedia.org/wiki/Circuit_de_Spa-Francorchamps"
+   },
+   "3": {
+    "name": "Raidillon",
+    "source": "https://www.formula1.com/en/latest/article/explained-how-every-corner-at-the-circuit-de-spa-francorchamps-got-its-name.1o6cyXf5F6q9VFFcgMqTqs"
+   },
+   "4": {
+    "name": "Raidillon",
+    "source": "https://www.formula1.com/en/latest/article/explained-how-every-corner-at-the-circuit-de-spa-francorchamps-got-its-name.1o6cyXf5F6q9VFFcgMqTqs"
+   },
+   "5": {
+    "name": "Les Combes",
+    "source": "https://www.formula1.com/en/latest/article/explained-how-every-corner-at-the-circuit-de-spa-francorchamps-got-its-name.1o6cyXf5F6q9VFFcgMqTqs"
+   },
+   "6": {
+    "name": "Les Combes",
+    "source": "https://www.formula1.com/en/latest/article/explained-how-every-corner-at-the-circuit-de-spa-francorchamps-got-its-name.1o6cyXf5F6q9VFFcgMqTqs"
+   },
+   "7": {
+    "name": "Malmedy",
+    "source": "https://www.formula1.com/en/latest/article/explained-how-every-corner-at-the-circuit-de-spa-francorchamps-got-its-name.1o6cyXf5F6q9VFFcgMqTqs"
+   },
+   "8": {
+    "name": "Bruxelles",
+    "source": "https://www.formula1.com/en/latest/article/explained-how-every-corner-at-the-circuit-de-spa-francorchamps-got-its-name.1o6cyXf5F6q9VFFcgMqTqs"
+   },
+   "9": {
+    "name": "Jacky Ickx Curve",
+    "source": "https://www.formula1.com/en/latest/article/explained-how-every-corner-at-the-circuit-de-spa-francorchamps-got-its-name.1o6cyXf5F6q9VFFcgMqTqs"
+   },
+   "10": {
+    "name": "Pouhon",
+    "source": "https://www.formula1.com/en/latest/article/explained-how-every-corner-at-the-circuit-de-spa-francorchamps-got-its-name.1o6cyXf5F6q9VFFcgMqTqs"
+   },
+   "11": {
+    "name": "Pouhon",
+    "source": "https://www.formula1.com/en/latest/article/explained-how-every-corner-at-the-circuit-de-spa-francorchamps-got-its-name.1o6cyXf5F6q9VFFcgMqTqs"
+   },
+   "12": {
+    "name": "Fagnes",
+    "source": "https://www.formula1.com/en/latest/article/explained-how-every-corner-at-the-circuit-de-spa-francorchamps-got-its-name.1o6cyXf5F6q9VFFcgMqTqs"
+   },
+   "13": {
+    "name": "Fagnes",
+    "source": "https://www.formula1.com/en/latest/article/explained-how-every-corner-at-the-circuit-de-spa-francorchamps-got-its-name.1o6cyXf5F6q9VFFcgMqTqs"
+   },
+   "14": {
+    "name": "Campus",
+    "source": "https://www.spa-francorchamps.be/en/news/96_les-virages-du-circuit-de-spa-francorchamps"
+   },
+   "15": {
+    "name": "Paul Frère",
+    "source": "https://www.spa-francorchamps.be/en/news/96_les-virages-du-circuit-de-spa-francorchamps"
+   },
+   "16": {
+    "name": "Blanchimont",
+    "source": "https://www.formula1.com/en/latest/article/explained-how-every-corner-at-the-circuit-de-spa-francorchamps-got-its-name.1o6cyXf5F6q9VFFcgMqTqs"
+   },
+   "17": {
+    "name": "Blanchimont",
+    "source": "https://www.formula1.com/en/latest/article/explained-how-every-corner-at-the-circuit-de-spa-francorchamps-got-its-name.1o6cyXf5F6q9VFFcgMqTqs"
+   },
+   "18": {
+    "name": "Bus Stop",
+    "source": "https://www.formula1.com/en/latest/article/explained-how-every-corner-at-the-circuit-de-spa-francorchamps-got-its-name.1o6cyXf5F6q9VFFcgMqTqs"
+   },
+   "19": {
+    "name": "Bus Stop",
+    "source": "https://www.formula1.com/en/latest/article/explained-how-every-corner-at-the-circuit-de-spa-francorchamps-got-its-name.1o6cyXf5F6q9VFFcgMqTqs"
+   }
+  },
+  "notes": "formula1.com corner guide; Eau Rouge = the bottom of the hill (T2), Raidillon T3-4."
+ },
+ "19": {
+  "circuit": "Spielberg",
+  "corners": {
+   "1": {
+    "name": "Niki Lauda Turn",
+    "source": "https://redbullring.com/en/events-tickets/formula-1/formula-1-circuit"
+   },
+   "2": {
+    "name": "Münzer Turn",
+    "source": "https://redbullring.com/en/events-tickets/formula-1/formula-1-circuit"
+   },
+   "3": {
+    "name": "Interwetten Turn",
+    "source": "https://redbullring.com/en/events-tickets/formula-1/formula-1-circuit"
+   },
+   "4": {
+    "name": "Rauch Turn",
+    "source": "https://redbullring.com/en/events-tickets/formula-1/formula-1-circuit"
+   },
+   "7": {
+    "name": "Graz Turn",
+    "source": "https://redbullring.com/en/events-tickets/formula-1/formula-1-circuit"
+   },
+   "9": {
+    "name": "Jochen Rindt Turn",
+    "source": "https://redbullring.com/en/events-tickets/formula-1/formula-1-circuit"
+   }
+  },
+  "notes": "Official Red Bull Ring F1 circuit page (some are sponsor names)."
+ },
+ "46": {
+  "circuit": "Suzuka",
+  "corners": {
+   "1": {
+    "name": "First Turn",
+    "source": "https://commons.wikimedia.org/wiki/File:Suzuka_circuit_map--2005.svg"
+   },
+   "2": {
+    "name": "First Turn",
+    "source": "https://commons.wikimedia.org/wiki/File:Suzuka_circuit_map--2005.svg"
+   },
+   "3": {
+    "name": "S Curves",
+    "source": "https://commons.wikimedia.org/wiki/File:Suzuka_circuit_map--2005.svg"
+   },
+   "4": {
+    "name": "S Curves",
+    "source": "https://commons.wikimedia.org/wiki/File:Suzuka_circuit_map--2005.svg"
+   },
+   "5": {
+    "name": "S Curves",
+    "source": "https://commons.wikimedia.org/wiki/File:Suzuka_circuit_map--2005.svg"
+   },
+   "6": {
+    "name": "S Curves",
+    "source": "https://commons.wikimedia.org/wiki/File:Suzuka_circuit_map--2005.svg"
+   },
+   "7": {
+    "name": "Dunlop Curve",
+    "source": "https://en.wikipedia.org/wiki/Suzuka_Circuit"
+   },
+   "8": {
+    "name": "Degner 1",
+    "source": "https://www.formula1.com/en/latest/article/circuit-guide-everything-you-need-to-know-about-the-suzuka-circuit.2BbgsRdkeux78UBGbmYiZV.2BbgsRdkeux78UBGbmYiZV"
+   },
+   "9": {
+    "name": "Degner 2",
+    "source": "https://www.formula1.com/en/latest/article/circuit-guide-everything-you-need-to-know-about-the-suzuka-circuit.2BbgsRdkeux78UBGbmYiZV.2BbgsRdkeux78UBGbmYiZV"
+   },
+   "11": {
+    "name": "Hairpin",
+    "source": "https://commons.wikimedia.org/wiki/File:Suzuka_circuit_map--2005.svg"
+   },
+   "13": {
+    "name": "Spoon Curve",
+    "source": "https://commons.wikimedia.org/wiki/File:Suzuka_circuit_map--2005.svg"
+   },
+   "14": {
+    "name": "Spoon Curve",
+    "source": "https://commons.wikimedia.org/wiki/File:Suzuka_circuit_map--2005.svg"
+   },
+   "15": {
+    "name": "130R",
+    "source": "https://en.wikipedia.org/wiki/Suzuka_Circuit"
+   },
+   "16": {
+    "name": "Casio Triangle",
+    "source": "https://commons.wikimedia.org/wiki/File:Suzuka_circuit_map--2005.svg"
+   },
+   "17": {
+    "name": "Casio Triangle",
+    "source": "https://commons.wikimedia.org/wiki/File:Suzuka_circuit_map--2005.svg"
+   }
+  },
+  "notes": "Wikipedia map and text; Degner 1/2 per formula1.com. T10, T12, T18 unnamed."
+ },
+ "70": {
+  "circuit": "Yas Marina",
+  "corners": {
+   "5": {
+    "name": "North Hairpin",
+    "source": "https://www.yasmarinacircuit.com/en/w/track-reveal-1"
+   },
+   "9": {
+    "name": "Marsa Corner",
+    "source": "https://www.yasmarinacircuit.com/en/w/track-reveal-1"
+   }
+  },
+  "notes": "Mapped to the 2021 numbering by description (T9 per motorsport.com)."
+ },
+ "55": {
+  "circuit": "Zandvoort",
+  "corners": {
+   "1": {
+    "name": "Tarzanbocht",
+    "source": "https://circuitzandvoort.nl/en/corners"
+   },
+   "2": {
+    "name": "Gerlachbocht",
+    "source": "https://circuitzandvoort.nl/en/corners"
+   },
+   "3": {
+    "name": "Hugenholtzbocht",
+    "source": "https://circuitzandvoort.nl/en/corners"
+   },
+   "4": {
+    "name": "Hunserug",
+    "source": "https://circuitzandvoort.nl/en/corners"
+   },
+   "5": {
+    "name": "Slotemakerbocht",
+    "source": "https://circuitzandvoort.nl/en/corners"
+   },
+   "6": {
+    "name": "Scheivlak",
+    "source": "https://circuitzandvoort.nl/en/corners"
+   },
+   "7": {
+    "name": "Scheivlak",
+    "source": "https://circuitzandvoort.nl/en/corners"
+   },
+   "8": {
+    "name": "Mastersbocht",
+    "source": "https://circuitzandvoort.nl/en/corners"
+   },
+   "11": {
+    "name": "Hans Ernst Chicane",
+    "source": "https://circuitzandvoort.nl/en/corners"
+   },
+   "12": {
+    "name": "Hans Ernst Chicane",
+    "source": "https://circuitzandvoort.nl/en/corners"
+   },
+   "14": {
+    "name": "Arie Luyendykbocht",
+    "source": "https://circuitzandvoort.nl/en/corners"
+   }
+  },
+  "notes": "Official circuit corners page (numbered 1-14)."
+ }
+}

@@ -26,7 +26,19 @@ export const COHORT_COPY: Record<SignatureCohortKey, { pill: string; description
 
 export type AxisBasis = 'quali' | 'race' | 'vision'
 
-export const AXIS_COPY: Record<string, { measures: string; higher: string; basis: AxisBasis }> = {
+// Race laps also depend on the car, strategy, traffic and team instructions. In the teammate test
+// (SPEC.md, "Driver or car?") these two axes barely separate the driver from the car.
+const RACE_CAVEAT_TAIL =
+  'Race laps also depend on the car, the strategy, traffic and team instructions such as saving tyres or fuel. ' +
+  'Teammates share a car, yet their gap on this axis barely repeats from race to race, so read this score as ' +
+  'the car and the race situation as much as the driver.'
+
+export const RACE_AXES_NOTE =
+  'Consistency and Tyre Management come from race laps, which also depend on the car, strategy, traffic and team ' +
+  'instructions. Read them as car-and-driver measures. Braking, Entry Aggression, Throttle Application and Driving ' +
+  'Smoothness come from qualifying laps and separate the driver from the car far better.'
+
+export const AXIS_COPY: Record<string, { measures: string; higher: string; basis: AxisBasis; caveat?: string }> = {
   'Braking': {
     measures: 'Where the driver starts braking for each corner, and how long the braking zone lasts.',
     higher: 'Brakes later and over a shorter distance than the field.',
@@ -46,15 +58,25 @@ export const AXIS_COPY: Record<string, { measures: string; higher: string; basis
     measures: 'How much clean lap times vary within a stint once the tyre-wear trend is removed.',
     higher: 'Smaller lap-to-lap variation than the field in the same race.',
     basis: 'race',
+    caveat: RACE_CAVEAT_TAIL,
   },
   'Tyre Management': {
     measures: 'How fast lap times drop off as the tyres age, corrected for fuel load.',
     higher: 'Loses less time per lap of tyre age than the field on the same compound.',
     basis: 'race',
+    caveat: RACE_CAVEAT_TAIL,
+  },
+  'Driving Smoothness': {
+    measures:
+      'How smoothly the driver works the pedals through each corner: how much the throttle moves, how often it goes ' +
+      'back and forth, and how many extra brake applications there are. Public timing data has no steering angle, ' +
+      'so smoothness is measured from throttle and brake.',
+    higher: 'Smoother on the pedals than the field: less throttle modulation, fewer reversals, fewer extra brake stabs.',
+    basis: 'quali',
   },
   'Steering Smoothness': {
     measures: 'How smoothly the driver steers through each corner.',
-    higher: 'Not measured yet. No public feed carries steering angle; it will come from onboard video.',
+    higher: 'Not measured. No public feed carries steering angle, and reading the wheel from onboard video was not reliable enough: hands and helmet hide it exactly when it turns most.',
     basis: 'vision',
   },
 }
@@ -62,5 +84,5 @@ export const AXIS_COPY: Record<string, { measures: string; higher: string; basis
 export const BASIS_LABEL: Record<AxisBasis, string> = {
   quali: 'QUALIFYING PUSH LAPS · CORNER BY CORNER',
   race: 'CLEAN RACE LAPS · PER STINT',
-  vision: 'NEEDS ONBOARD VIDEO',
+  vision: 'NO PUBLIC STEERING DATA',
 }

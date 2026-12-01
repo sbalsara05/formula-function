@@ -94,6 +94,9 @@ All distances are in the track coordinate `s`.
 | `brake_len_m` | `brake_off_s - brake_on_s`. |
 | `apex_to_full_throttle_m` | Distance from `apex_s` to the first sample with throttle >= 98%, searched up to the end of the corner window. Empty if full throttle is never reached. |
 | `throttle_lifts` | Number of sample-to-sample throttle drops of 10 points or more between the apex and full throttle. |
+| `throttle_travel` | Over the whole corner window: total throttle movement (sum of absolute sample-to-sample changes) divided by twice the window's throttle range, i.e. relative to the one lift and one reapplication the corner needs. 1 is a single clean lift and reapply; higher is more modulation. Empty when the throttle range is under 20 points (flat-out kinks). |
+| `throttle_reversals` | Over the corner window: number of direction changes among the throttle steps larger than 5 points (pumping or feathering the throttle). |
+| `brake_extra` | Over the corner window: brake applications after the first (re-applications or stabs). |
 
 Braking measurements are only scored at corners where at least half the field's laps brake. Lift-only corners still contribute to minimum speed and throttle.
 
@@ -108,7 +111,26 @@ Each axis is the mean of its component z-scores for a lap-corner, after sign ali
 | Throttle Application | `-z(apex_to_full_throttle_m)`, `-z(throttle_lifts)` | Reaches full throttle sooner after the apex, with fewer lifts |
 | Consistency | `-z(stint residual spread)` | Smaller lap-to-lap variation within a stint than the field |
 | Tyre Management | `-z(degradation slope)` | Loses less lap time per lap of tyre age than the field on the same compound |
-| Steering Smoothness | none | Needs steering angle; **pending the vision pipeline, never estimated** |
+| Driving Smoothness | `-z(throttle_travel)`, `-z(throttle_reversals)`, `-z(brake_extra)` | Smoother on the pedals through the corner than the field: less throttle modulation, fewer throttle reversals and fewer extra brake applications. Measured from throttle and brake because no public feed carries steering angle |
+
+### Driver or car? The teammate test
+
+Teammates share a car, so the gap between them on an axis is the driver's part. If an axis measures the driver, that gap should repeat: split each teammate pair's shared sessions into alternate halves and correlate the two halves' gaps (Spearman, 2022-2025, 29-30 team-seasons; "pooled" uses the same pair across every shared race, about 20 each).
+
+| Axis | Teammate gap, same season | Same pair, pooled | Drivers, alternate halves |
+|---|---|---|---|
+| Braking | 0.79 | 0.76 | 0.90 |
+| Entry Aggression | 0.82 | 0.87 | 0.94 |
+| Throttle Application | 0.65 | | 0.95 |
+| Consistency | 0.06 | 0.29 | 0.65 |
+| Tyre Management | 0.15 | 0.26 | 0.39 |
+| Driving Smoothness | 0.57 | | 0.91 |
+
+Driving Smoothness in the other eras: 2018-2021 teammates 0.70 (34 team-seasons), drivers 0.95; 2026 teammates 0.83 (8 team-seasons so far), drivers 0.85. From 2026 its throttle parts also carry energy-recovery lifting (teammates 0.40-0.43 on those parts alone); the brake part carries the signal (0.81).
+
+The qualifying axes separate the driver from the car. **Consistency and Tyre Management mostly do not**: a race gives about 2 usable stints and 31 clean laps per driver, the race-to-race variation is 6-8 times the spread between drivers, and what repeats is largely the car, strategy, traffic and team instructions (tyre or fuel saving). Stricter definitions (clean air of 2.5 or 3 s, stints of 10+ laps, a 103% pace cut, same-compound comparisons, combinations) did not improve both tests beyond chance. A teammate-relative ("car-adjusted") score was rejected because the remaining driver signal is mostly noise. Both axes stay on the graph, and the site says they reflect the car and race situation as much as the driver.
+
+**Driving Smoothness** replaces the original Steering Smoothness axis (December 2026). No public feed carries steering angle, so the axis measures smoothness on the pedals, which passes the teammate test in every era (table above). Two steering stand-ins were tested first and rejected: reading the wheel from onboard video (backend/pipeline/cv/spikes; reliable on 1 of 7 laps, the wheel is hidden by hands and helmet at lock) and a racing-line smoothness from car positions (drivers repeat at 0.57 but the teammate gap at -0.02, so it measures the car).
 
 ### Race laps for Consistency and Tyre Management
 
@@ -174,7 +196,7 @@ Because every measurement is relative to the field, ERA AVG and ALL-TIME sit nea
 
 ## Out of scope for v0.1
 
-- Steering Smoothness (vision pipeline).
+- Steering angle itself (no public feed carries it; see "Driver or car?").
 - Seasons before 2018, F2 and F3 (no public telemetry; vision pipeline).
 - Sprint sessions.
 - F2/F3 axis sets (Race Craft, Quali Pace, Wheel-to-Wheel, First-Lap Aggression).

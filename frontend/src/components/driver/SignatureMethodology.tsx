@@ -264,9 +264,12 @@ export default function SignatureMethodology({ reference, eraId, entityHex }: {
               From 2026, throttle and braking traces also reflect energy recovery (lifting before braking, harvesting at
               full throttle), not only driving style.
             </li>
+            <li style={{ marginBottom: 6 }}>
+              No public feed carries steering angle, so Driving Smoothness is measured from the pedals (throttle and
+              brake), not the steering wheel. Steering corrections that leave the pedals alone do not show.
+            </li>
             <li>
-              Steering smoothness needs steering angle, which no public feed carries. It is never estimated and will come
-              from onboard video, along with seasons before {firstSeason}.
+              Seasons before {firstSeason} have no public telemetry and are not scored.
             </li>
           </ul>
         </Block>

@@ -29,6 +29,7 @@ const TD: React.CSSProperties = {
 const SHORT_AXIS: Record<string, string> = {
   'Braking': 'BRAKING', 'Entry Aggression': 'ENTRY', 'Throttle Application': 'THROTTLE',
   'Consistency': 'CONSISTENCY', 'Tyre Management': 'TYRE MGMT', 'Steering Smoothness': 'STEERING',
+  'Driving Smoothness': 'SMOOTHNESS',
 }
 
 /* ─── Formatting ────────────────────────────────────────────────────────────── */
@@ -270,7 +271,13 @@ function AxisCard({ axis, idx, slug, name, detail, reference, eraId, entityHex }
               <div style={{ color: '#555' }}>90% RANGE {a.p5}–{a.p95}</div>
             </div>
           </div>
-          <p style={{ fontSize: 11, color: '#666', lineHeight: 1.6, margin: '8px 0 16px' }}>Higher means: {copy.higher}</p>
+          <p style={{ fontSize: 11, color: '#666', lineHeight: 1.6, margin: copy.caveat ? '8px 0 10px' : '8px 0 16px' }}>Higher means: {copy.higher}</p>
+          {copy.caveat && (
+            <div style={{ borderLeft: '1px solid #3a3a3a', borderRadius: 0, padding: '2px 0 2px 10px', margin: '0 0 16px' }}>
+              <p style={{ ...LABEL, fontSize: 8, margin: '0 0 3px' }}>READ WITH CARE</p>
+              <p style={{ fontSize: 11, color: '#888', lineHeight: 1.6, margin: 0 }}>{copy.caveat}</p>
+            </div>
+          )}
 
           <FieldChart
             peers={reference.peers[eraId] ?? []} idx={idx} slug={slug} name={name} mates={mates}

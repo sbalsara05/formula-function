@@ -1,0 +1,235 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pole Lap Sync</title>
+<style>
+  :root {
+    --bg: #0e0f12; --panel: #17191e; --line: #2a2d35; --text: #eceef2; --muted: #8b909c;
+    --speed: #e8e9ec; --thr: #2fd46b; --brk: #ff3b3b; --drs: #3aa0ff; --accent: #e10600; --warn: #f5b301;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--text); font: 14px/1.4 -apple-system, "Inter", "Segoe UI", sans-serif; }
+  header { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; padding: 14px 16px; border-bottom: 1px solid var(--line); }
+  header h1 { font-size: 15px; letter-spacing: .08em; text-transform: uppercase; margin: 0 12px 0 0; }
+  header h1 span { color: var(--accent); }
+  select { background: var(--panel); color: var(--text); border: 1px solid var(--line); border-radius: 6px; padding: 7px 10px; font-size: 14px; max-width: 100%; }
+  .chip { padding: 4px 10px; border-radius: 999px; font-size: 12px; font-weight: 600; border: 1px solid; white-space: nowrap; }
+  .chip.ok { color: var(--thr); border-color: color-mix(in srgb, var(--thr) 50%, transparent); }
+  .chip.est { color: var(--warn); border-color: color-mix(in srgb, var(--warn) 50%, transparent); }
+  main { display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: 16px; padding: 16px; max-width: 1400px; margin: 0 auto; }
+  @media (max-width: 900px) { main { grid-template-columns: 1fr; } }
+  .video { position: relative; width: 100%; aspect-ratio: 16 / 9; background: #000; border-radius: 8px; overflow: hidden; }
+  .video > div, .video iframe, .video video { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .video video { background: #000; }
+  [hidden] { display: none !important; }
+  .panel { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 14px; }
+  .clock { font-variant-numeric: tabular-nums; font-size: 30px; font-weight: 700; letter-spacing: .02em; }
+  .label { color: var(--muted); font-size: 11px; text-transform: uppercase; letter-spacing: .1em; }
+  .sectors { display: flex; gap: 6px; margin-top: 8px; }
+  .sectors div { flex: 1; height: 6px; border-radius: 3px; background: var(--line); }
+  .sectors div.on { background: var(--accent); }
+  .sectors div.done { background: #7a7f8c; }
+  .big { display: flex; align-items: baseline; gap: 14px; margin: 16px 0 10px; }
+  .speed { font-size: 64px; font-weight: 800; font-variant-numeric: tabular-nums; line-height: 1; }
+  .unit { color: var(--muted); }
+  .gear { margin-left: auto; text-align: center; }
+  .gear b { display: block; font-size: 44px; line-height: 1; }
+  .bar { height: 12px; background: var(--line); border-radius: 6px; overflow: hidden; margin: 4px 0 12px; }
+  .bar i { display: block; height: 100%; width: 0; border-radius: 6px; transition: width 60ms linear; }
+  .row { display: flex; justify-content: space-between; font-variant-numeric: tabular-nums; margin: 6px 0; }
+  .drs { color: var(--muted); font-weight: 700; }
+  .drs.open { color: var(--drs); }
+  .chart { grid-column: 1 / -1; }
+  canvas { width: 100%; height: 220px; display: block; cursor: pointer; }
+  .meta { color: var(--muted); font-size: 12px; margin-top: 10px; }
+  .wait { color: var(--muted); }
+</style>
+</head>
+<body>
+<header>
+  <h1>Pole Lap <span>Sync</span></h1>
+  <select id="pick" aria-label="Pole lap"></select>
+  <span id="status" class="chip"></span>
+</header>
+<main>
+  <div>
+    <div class="video"><div id="ytwrap"><div id="player"></div></div><video id="vid" controls playsinline preload="auto" hidden></video></div>
+    <div class="meta" id="meta"></div>
+  </div>
+  <aside class="panel">
+    <div class="label">Lap time · official car data</div>
+    <div class="clock" id="clock">–</div>
+    <div class="meta" id="offsetnote" style="margin-top:2px"></div>
+    <div class="sectors"><div id="s1"></div><div id="s2"></div><div id="s3"></div></div>
+    <div class="big">
+      <div><span class="speed" id="speed">–</span> <span class="unit">km/h</span></div>
+      <div class="gear"><span class="label">Gear</span><b id="gear">–</b></div>
+    </div>
+    <div class="label">Throttle</div><div class="bar"><i id="thr" style="background: var(--thr)"></i></div>
+    <div class="label">Brake</div><div class="bar"><i id="brk" style="background: var(--brk)"></i></div>
+    <div class="row"><span class="label">RPM</span><span id="rpm">–</span></div>
+    <div class="row"><span class="label">DRS</span><span class="drs" id="drs">–</span></div>
+    <div class="meta">Telemetry is OpenF1 official timing (about 3.7 samples a second), placed on the video by the pipeline. Nothing here is read from the picture except the timing. Video: local copy of FORMULA 1's YouTube upload.</div>
+  </aside>
+  <section class="panel chart">
+    <div class="label">Speed through the lap · throttle (green) · brake (red) · click to jump</div>
+    <canvas id="trace"></canvas>
+  </section>
+</main>
+<script src="data.js"></script>
+<script>
+const LAPS = window.POLE_LAPS || [];
+const $ = id => document.getElementById(id);
+let lap = LAPS[0], player = null, ready = false;
+let lastT = 0, lastAt = 0, playing = false;
+
+for (const [i, l] of LAPS.entries()) {
+  const o = document.createElement("option");
+  o.value = i;
+  o.textContent = `${l.meeting} · ${l.title.split("|")[0].trim()} · ${fmt(l.lapTime, 3)}`;
+  $("pick").append(o);
+}
+$("pick").onchange = e => select(LAPS[+e.target.value]);
+
+function fmt(s, d = 1) {
+  const m = Math.floor(s / 60), r = s - m * 60;
+  const sec = r.toFixed(d).padStart(d ? d + 3 : 2, "0");
+  return m ? `${m}:${sec}` : r.toFixed(d);
+}
+
+// Value at lap time x: linear for continuous signals, last sample for gear/DRS.
+function at(arr, x, step) {
+  const t = lap.t;
+  if (x <= t[0]) return arr[0];
+  if (x >= t[t.length - 1]) return arr[arr.length - 1];
+  let lo = 0, hi = t.length - 1;
+  while (hi - lo > 1) { const mid = (lo + hi) >> 1; (t[mid] <= x ? lo = mid : hi = mid); }
+  if (step || arr[lo] == null || arr[hi] == null) return arr[lo];
+  const f = (x - t[lo]) / (t[hi] - t[lo]);
+  return arr[lo] + f * (arr[hi] - arr[lo]);
+}
+
+function select(l) {
+  lap = l;
+  const s = $("status");
+  s.className = "chip " + (l.verified ? "ok" : "est");
+  s.textContent = l.verified ? `Engine-sound verified · ±${(l.uncertainty ?? 0.03).toFixed(2)} s`
+                             : `Estimated placement · ±${(l.uncertainty ?? 0.14).toFixed(2)} s`;
+  $("meta").textContent = `${l.title} · OpenF1 lap ${l.lapNumber} by car ${l.driver} · ` +
+    `sectors ${l.sectors.map(x => x.toFixed(3)).join(" / ")} · lap starts ${l.lapStart.toFixed(2)} s into the video` +
+    (l.checksPassed ? " · all checks passed" : " · SOME CHECKS FAILED");
+  const lead = l.lapStart - (l.clockStart ?? l.lapStart);
+  $("offsetnote").textContent = lead > 0.05 ? `F1's on-screen timer runs ${lead.toFixed(2)} s ahead of the car data` : "";
+  const vid = $("vid");
+  if (l.localVideo) {            // F1 blocks embedding its YouTube videos, so play the local copy
+    if (ready && player.pauseVideo) player.pauseVideo();
+    $("ytwrap").hidden = true; vid.hidden = false;
+    vid.src = l.localVideo;
+    vid.onloadedmetadata = () => { vid.currentTime = Math.max(0, l.lapStart - 2); };
+  } else {
+    vid.pause(); vid.hidden = true; vid.removeAttribute("src"); $("ytwrap").hidden = false;
+    if (ready) player.cueVideoById({ videoId: l.youtubeId, startSeconds: Math.max(0, l.lapStart - 2) });
+  }
+  lastT = 0; drawTrace();
+}
+
+function videoTime() {
+  if (lap.localVideo) return $("vid").currentTime;
+  if (!ready || !player.getCurrentTime) return 0;
+  const t = player.getCurrentTime(), now = performance.now();
+  // The player reports time in coarse steps; extrapolate between reports while playing.
+  if (t !== lastT || !playing) { lastT = t; lastAt = now; return t; }
+  return t + (now - lastAt) / 1000 * (player.getPlaybackRate ? player.getPlaybackRate() : 1);
+}
+
+function frame() {
+  const x = videoTime() - lap.lapStart;
+  const inLap = x >= 0 && x <= lap.lapTime;
+  $("clock").innerHTML = x < 0 ? '<span class="wait">waiting for the line</span>'
+                       : inLap ? fmt(x) : fmt(lap.lapTime, 3);
+  const cum = [lap.sectors[0], lap.sectors[0] + lap.sectors[1], lap.lapTime];
+  ["s1", "s2", "s3"].forEach((id, i) => {
+    const start = i ? cum[i - 1] : 0;
+    $(id).className = x >= cum[i] ? "done" : (x >= start && x >= 0 ? "on" : "");
+  });
+  const xx = Math.min(Math.max(x, lap.t[0]), lap.t[lap.t.length - 1]);
+  const v = k => at(lap[k], xx, k === "gear" || k === "drs");
+  const sp = v("speed"), g = v("gear"), th = Math.min(100, Math.max(0, v("throttle"))), br = v("brake");
+  $("speed").textContent = sp == null ? "–" : Math.round(sp);
+  $("gear").textContent = g == null ? "–" : g;
+  $("thr").style.width = th + "%";
+  $("brk").style.width = (br > 0 ? 100 : 0) + "%";
+  $("rpm").textContent = v("rpm") == null ? "–" : Math.round(v("rpm")).toLocaleString();
+  const d = v("drs"), open = d != null && d >= 10;  // OpenF1 DRS codes 10-14 mean open
+  $("drs").textContent = d == null ? "–" : open ? "OPEN" : "closed";
+  $("drs").className = "drs" + (open ? " open" : "");
+  drawCursor(x);
+  requestAnimationFrame(frame);
+}
+
+// Speed trace with throttle/brake bands; the static part is cached and the cursor drawn on top.
+let base = null;
+function drawTrace() {
+  const c = $("trace"), r = devicePixelRatio || 1;
+  c.width = c.clientWidth * r; c.height = c.clientHeight * r;
+  const ctx = c.getContext("2d"), W = c.width, H = c.height, pad = 8 * r, band = 10 * r;
+  const top = pad, bottom = H - 2 * band - 3 * pad;
+  ctx.clearRect(0, 0, W, H);
+  const X = s => pad + (s / lap.lapTime) * (W - 2 * pad);
+  const sp = lap.speed.filter(v => v != null), vmax = Math.max(...sp), vmin = Math.min(...sp);
+  const Y = v => bottom - (v - vmin) / (vmax - vmin) * (bottom - top);
+  ctx.strokeStyle = "#2a2d35"; ctx.lineWidth = r; ctx.fillStyle = "#8b909c"; ctx.font = `${11 * r}px sans-serif`;
+  for (const v of [100, 200, 300]) if (v > vmin && v < vmax) {
+    ctx.beginPath(); ctx.moveTo(pad, Y(v)); ctx.lineTo(W - pad, Y(v)); ctx.stroke(); ctx.fillText(v, pad + 2 * r, Y(v) - 3 * r);
+  }
+  let acc = 0;
+  for (const s of lap.sectors.slice(0, 2)) { acc += s; ctx.beginPath(); ctx.moveTo(X(acc), top); ctx.lineTo(X(acc), H - pad); ctx.stroke(); }
+  ctx.strokeStyle = getComputedStyle(document.documentElement).getPropertyValue("--speed"); ctx.lineWidth = 2 * r;
+  ctx.beginPath();
+  lap.t.forEach((t, i) => { if (t < 0 || t > lap.lapTime || lap.speed[i] == null) return; const p = [X(t), Y(lap.speed[i])]; i ? ctx.lineTo(...p) : ctx.moveTo(...p); });
+  ctx.stroke();
+  const yT = H - 2 * band - 2 * pad, yB = H - band - pad;
+  for (let i = 0; i < lap.t.length - 1; i++) {
+    const a = lap.t[i], b = lap.t[i + 1];
+    if (b < 0 || a > lap.lapTime) continue;
+    const x0 = X(Math.max(0, a)), x1 = X(Math.min(lap.lapTime, b));
+    ctx.fillStyle = `rgba(47,212,107,${(lap.throttle[i] ?? 0) / 100})`; ctx.fillRect(x0, yT, x1 - x0 + 0.5, band);
+    if (lap.brake[i] > 0) { ctx.fillStyle = "#ff3b3b"; ctx.fillRect(x0, yB, x1 - x0 + 0.5, band); }
+  }
+  base = ctx.getImageData(0, 0, W, H);
+  c._X = X;
+}
+function drawCursor(x) {
+  const c = $("trace"); if (!base) return;
+  const ctx = c.getContext("2d"); ctx.putImageData(base, 0, 0);
+  if (x < 0 || x > lap.lapTime) return;
+  const px = c._X(x); ctx.strokeStyle = "#e10600"; ctx.lineWidth = 2 * (devicePixelRatio || 1);
+  ctx.beginPath(); ctx.moveTo(px, 0); ctx.lineTo(px, c.height); ctx.stroke();
+}
+$("trace").onclick = e => {
+  const c = $("trace"), r = devicePixelRatio || 1, pad = 8 * r;
+  const frac = ((e.offsetX * r) - pad) / (c.width - 2 * pad);
+  const to = lap.lapStart + Math.min(Math.max(frac, 0), 1) * lap.lapTime;
+  if (lap.localVideo) $("vid").currentTime = to;
+  else if (ready) player.seekTo(to, true);
+};
+addEventListener("resize", drawTrace);
+
+window.onYouTubeIframeAPIReady = () => {
+  player = new YT.Player("player", {
+    videoId: (LAPS.find(l => !l.localVideo) || lap).youtubeId,
+    playerVars: { start: Math.max(0, Math.floor(lap.lapStart - 2)), rel: 0, modestbranding: 1, playsinline: 1 },
+    events: {
+      onReady: () => { ready = true; },
+      onStateChange: e => { playing = e.data === YT.PlayerState.PLAYING; lastT = player.getCurrentTime(); lastAt = performance.now(); },
+    },
+  });
+};
+if (lap) { select(lap); requestAnimationFrame(frame); }
+else document.body.innerHTML = "<p style='padding:16px'>No runs bundled: run build_demo.py first.</p>";
+</script>
+<script src="https://www.youtube.com/iframe_api"></script>
+</body>
+</html>
