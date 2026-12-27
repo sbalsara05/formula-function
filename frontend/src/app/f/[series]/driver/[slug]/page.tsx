@@ -57,6 +57,7 @@ import {
   ricciardo, ricciardoStats, ricciardoEras, ricciardoReelSlides, ricciardoScoutingReport,
 } from '@/data/mock/drivers'
 import { getTimingSignature } from '@/data/signatures'
+import { jolpicaJson } from '@/lib/jolpica-fetch'
 import type {
   Series, Driver, DriverStats, DriverEra,
   ReelSlide, ScoutingReport, TrajectoryPrediction,
@@ -390,16 +391,11 @@ const TEAM_COLORS: Record<string, string> = {
 
 /* ─── Jolpica helpers ─────────────────────────────────────────────────────── */
 
-async function jolpicaTotal(url: string): Promise<number> {
-  try {
-    const res = await fetch(url, { next: { revalidate: 86400 } })
-    if (!res.ok) return 0
-    const d = await res.json()
-    if (!d?.MRData) return 0
-    return parseInt(d.MRData.total ?? '0', 10)
-  } catch {
-    return 0
-  }
+async function jolpicaTotal(url: string): Promise<number | null> {
+  const d = await jolpicaJson<{ MRData?: { total?: string } }>(url, 86400)
+  if (!d?.MRData) return null
+  const total = parseInt(d.MRData.total ?? '0', 10)
+  return Number.isFinite(total) ? total : null
 }
 
 interface JolpicaDriverInfo {
@@ -411,39 +407,32 @@ interface JolpicaDriverInfo {
 }
 
 async function fetchDriverInfo(jolpicaId: string): Promise<JolpicaDriverInfo | null> {
-  try {
-    const res = await fetch(
-      `https://api.jolpi.ca/ergast/f1/drivers/${jolpicaId}.json`,
-      { next: { revalidate: 86400 } },
-    )
-    if (!res.ok) return null
-    const data = await res.json()
-    const d = data?.MRData?.DriverTable?.Drivers?.[0]
-    if (!d) return null
-    return {
-      givenName: d.givenName,
-      familyName: d.familyName,
-      nationality: d.nationality,
-      permanentNumber: d.permanentNumber,
-      dateOfBirth: d.dateOfBirth,
-    }
-  } catch {
-    return null
+  const data = await jolpicaJson<{
+    MRData?: { DriverTable?: { Drivers?: Array<JolpicaDriverInfo & { givenName: string; familyName: string; nationality: string }> } }
+  }>(`https://api.jolpi.ca/ergast/f1/drivers/${jolpicaId}.json`, 86400)
+  const d = data?.MRData?.DriverTable?.Drivers?.[0]
+  if (!d) return null
+  return {
+    givenName: d.givenName,
+    familyName: d.familyName,
+    nationality: d.nationality,
+    permanentNumber: d.permanentNumber,
+    dateOfBirth: d.dateOfBirth,
   }
 }
 
 async function fetchDriverAllTimeStats(jolpicaId: string): Promise<GenericDriverStats | null> {
   const base = `https://api.jolpi.ca/ergast/f1/drivers/${jolpicaId}`
   try {
-    const [races, wins, p2, p3, poles, seasons] = await Promise.all([
-      jolpicaTotal(`${base}/results.json?limit=1`),
-      jolpicaTotal(`${base}/results/1.json?limit=1`),
-      jolpicaTotal(`${base}/results/2.json?limit=1`),
-      jolpicaTotal(`${base}/results/3.json?limit=1`),
-      jolpicaTotal(`${base}/qualifying/1.json?limit=1`),
-      jolpicaTotal(`${base}/seasons.json?limit=1`),
-    ])
-    return { races, wins, poles, podiums: wins + p2 + p3, championships: 0, seasons }
+    // Sequential totals: a 6-wide burst is what Jolpica answers with HTTP 403.
+    const races = await jolpicaTotal(`${base}/results.json?limit=1`)
+    const wins = await jolpicaTotal(`${base}/results/1.json?limit=1`)
+    const p2 = await jolpicaTotal(`${base}/results/2.json?limit=1`)
+    const p3 = await jolpicaTotal(`${base}/results/3.json?limit=1`)
+    const poles = await jolpicaTotal(`${base}/qualifying/1.json?limit=1`)
+    const seasons = await jolpicaTotal(`${base}/seasons.json?limit=1`)
+    if ([races, wins, p2, p3, poles, seasons].some((n) => n === null)) return null
+    return { races: races!, wins: wins!, poles: poles!, podiums: wins! + p2! + p3!, championships: 0, seasons: seasons! }
   } catch {
     return null
   }
@@ -458,12 +447,13 @@ async function fetchDriverCurrentStanding(jolpicaId: string): Promise<{
   constructorName: string
 } | null> {
   try {
-    const res = await fetch(
-      'https://api.jolpi.ca/ergast/f1/current/driverstandings.json',
-      { next: { revalidate: 300 } },
-    )
-    if (!res.ok) return null
-    const data = await res.json()
+    const data = await jolpicaJson<{
+      MRData?: { StandingsTable?: { StandingsLists?: Array<{
+        season: string
+        DriverStandings?: Array<Record<string, unknown>>
+      }> } }
+    }>('https://api.jolpi.ca/ergast/f1/current/driverstandings.json?limit=100', 300)
+    if (!data) return null
     const list = data?.MRData?.StandingsTable?.StandingsLists?.[0]
     if (!list) return null
     const entry = list.DriverStandings?.find(
@@ -472,9 +462,9 @@ async function fetchDriverCurrentStanding(jolpicaId: string): Promise<{
     if (!entry) return null
     const constructor = (entry.Constructors as Array<Record<string, string>>)?.[0]
     return {
-      position: parseInt(entry.position),
-      points: entry.points,
-      wins: entry.wins,
+      position: parseInt(String(entry.position ?? '0'), 10),
+      points: String(entry.points ?? ''),
+      wins: String(entry.wins ?? ''),
       season: list.season,
       constructorId: constructor?.constructorId ?? '',
       constructorName: constructor?.name ?? '',
@@ -486,28 +476,24 @@ async function fetchDriverCurrentStanding(jolpicaId: string): Promise<{
 
 async function fetchDriverCareerHistory(jolpicaId: string): Promise<DriverCareerSeason[]> {
   try {
-    const seasonsRes = await fetch(
-      `https://api.jolpi.ca/ergast/f1/drivers/${jolpicaId}/seasons.json?limit=100`,
-      { next: { revalidate: 86400 } },
-    )
-    if (!seasonsRes.ok) return []
-    const seasonsData = await seasonsRes.json()
+    const seasonsData = await jolpicaJson<{
+      MRData?: { SeasonTable?: { Seasons?: Array<{ season: string }> } }
+    }>(`https://api.jolpi.ca/ergast/f1/drivers/${jolpicaId}/seasons.json?limit=100`, 86400)
+    if (!seasonsData) return []
     const allYears: string[] = (seasonsData?.MRData?.SeasonTable?.Seasons ?? []).map((s: { season: string }) => s.season)
     if (!allYears.length) return []
 
-    const BATCH = 8
+    const BATCH = 4
     const history: DriverCareerSeason[] = []
 
     for (let i = 0; i < allYears.length; i += BATCH) {
       const batch = allYears.slice(i, i + BATCH)
       const settled = await Promise.allSettled(
         batch.map(async (year) => {
-          const res = await fetch(
-            `https://api.jolpi.ca/ergast/f1/${year}/drivers/${jolpicaId}/driverstandings.json`,
-            { next: { revalidate: 86400 } },
-          )
-          if (!res.ok) return null
-          const data = await res.json()
+          const data = await jolpicaJson<{
+            MRData?: { StandingsTable?: { StandingsLists?: Array<{ DriverStandings?: Array<Record<string, string> & { Constructors?: Array<Record<string, string>> }> }> } }
+          }>(`https://api.jolpi.ca/ergast/f1/${year}/drivers/${jolpicaId}/driverstandings.json`, 86400)
+          if (!data) return null
           const list = data?.MRData?.StandingsTable?.StandingsLists?.[0]
           if (!list) return null
           const s = list.DriverStandings?.[0]
@@ -717,14 +703,21 @@ export default async function DriverRoute({
   if (series === 'f1') {
     const jolpicaId = DRIVER_SLUG_TO_JOLPICA[lcSlug] ?? lcSlug.replace(/-/g, '_')
 
-    const [info, liveStats, currentStanding, careerHistory] = await Promise.all([
-      fetchDriverInfo(jolpicaId),
-      fetchDriverAllTimeStats(jolpicaId),
-      fetchDriverCurrentStanding(jolpicaId),
-      fetchDriverCareerHistory(jolpicaId),
-    ])
+    // Keep these sequential so one generic page does not open with a Jolpica burst.
+    const info = await fetchDriverInfo(jolpicaId)
+    const liveStats = await fetchDriverAllTimeStats(jolpicaId)
+    const currentStanding = await fetchDriverCurrentStanding(jolpicaId)
+    const careerHistory = await fetchDriverCareerHistory(jolpicaId)
 
     if (!info) notFound()
+    // A failed stats fetch used to be rendered as 0 wins / 0 seasons. Keep the
+    // 404 only for unknown drivers; retrying fetchJolpica is what recovers stats.
+    if (!liveStats) {
+      throw new Error(`Jolpica career stats unavailable for ${jolpicaId}`)
+    }
+    if (liveStats.seasons > 0 && careerHistory.length === 0) {
+      throw new Error(`Jolpica career history unavailable for ${jolpicaId}`)
+    }
 
     const teamColor = currentStanding
       ? (TEAM_COLORS[currentStanding.constructorId] ?? '#888')
