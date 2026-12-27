@@ -1,5 +1,6 @@
 import { notFound } from 'next/navigation'
 import TeamPage, { type ConstructorStandingEntry, type StandingsMeta, type LiveTeamStats } from '@/components/team/TeamPage'
+import { jolpicaJson } from '@/lib/jolpica-fetch'
 import PremaPage from '@/components/team/PremaPage'
 import {
   ferrari, ferrariStats, ferrariEras, ferrariSignatureBars,
@@ -546,16 +547,11 @@ const TEAM_META: Record<string, { name: string; short: string; color: string; na
 
 /* ─── Jolpica helpers ─────────────────────────────────────────────────────── */
 
-async function jolpicaTotal(url: string): Promise<number> {
-  try {
-    const res = await fetch(url, { next: { revalidate: 86400 } })
-    if (!res.ok) return 0
-    const d = await res.json()
-    if (!d?.MRData) return 0
-    return parseInt(d.MRData.total ?? '0', 10)
-  } catch {
-    return 0
-  }
+async function jolpicaTotal(url: string): Promise<number | null> {
+  const d = await jolpicaJson<{ MRData?: { total?: string } }>(url, 86400)
+  if (!d?.MRData) return null
+  const total = parseInt(d.MRData.total ?? '0', 10)
+  return Number.isFinite(total) ? total : null
 }
 
 interface FullTeamStats {
@@ -590,15 +586,15 @@ interface GenericTeamDriver {
   permanentNumber?: string
 }
 
-async function fetchRaceStats(jolpicaId: string): Promise<RaceStats> {
+async function fetchRaceStats(jolpicaId: string): Promise<RaceStats | null> {
   const base = `https://api.jolpi.ca/ergast/f1/constructors/${jolpicaId}`
-  const [races, wins, p2, p3, poles] = await Promise.all([
-    jolpicaTotal(`${base}/results.json?limit=1`),
-    jolpicaTotal(`${base}/results/1.json?limit=1`),
-    jolpicaTotal(`${base}/results/2.json?limit=1`),
-    jolpicaTotal(`${base}/results/3.json?limit=1`),
-    jolpicaTotal(`${base}/qualifying/1.json?limit=1`),
-  ])
+  // Sequential totals: a 5-wide burst is what Jolpica answers with HTTP 403.
+  const races = await jolpicaTotal(`${base}/results.json?limit=1`)
+  const wins = await jolpicaTotal(`${base}/results/1.json?limit=1`)
+  const p2 = await jolpicaTotal(`${base}/results/2.json?limit=1`)
+  const p3 = await jolpicaTotal(`${base}/results/3.json?limit=1`)
+  const poles = await jolpicaTotal(`${base}/qualifying/1.json?limit=1`)
+  if (races === null || wins === null || p2 === null || p3 === null || poles === null) return null
   return { races, wins, podiums: wins + p2 + p3, poles }
 }
 
@@ -607,12 +603,14 @@ async function fetchCurrentStandings(): Promise<{
   meta: StandingsMeta
 }> {
   try {
-    const res = await fetch(
-      'https://api.jolpi.ca/ergast/f1/current/constructorstandings.json',
-      { next: { revalidate: 300 } },
-    )
-    if (!res.ok) throw new Error(`HTTP ${res.status}`)
-    const data = await res.json()
+    const data = await jolpicaJson<{
+      MRData?: { StandingsTable?: { StandingsLists?: Array<{
+        season: string
+        round: string
+        ConstructorStandings?: ConstructorStandingEntry[]
+      }> } }
+    }>('https://api.jolpi.ca/ergast/f1/current/constructorstandings.json?limit=100', 300)
+    if (!data) throw new Error('Jolpica constructor standings unavailable')
     const list = data?.MRData?.StandingsTable?.StandingsLists?.[0]
     if (!list) throw new Error('No standings')
     return { standings: list.ConstructorStandings ?? [], meta: { season: list.season, round: list.round } }
@@ -623,12 +621,10 @@ async function fetchCurrentStandings(): Promise<{
 
 async function fetchCurrentDrivers(jolpicaId: string): Promise<GenericTeamDriver[]> {
   try {
-    const res = await fetch(
-      `https://api.jolpi.ca/ergast/f1/current/constructors/${jolpicaId}/drivers.json`,
-      { next: { revalidate: 300 } },
-    )
-    if (!res.ok) return []
-    const data = await res.json()
+    const data = await jolpicaJson<{
+      MRData?: { DriverTable?: { Drivers?: Array<Record<string, string>> } }
+    }>(`https://api.jolpi.ca/ergast/f1/current/constructors/${jolpicaId}/drivers.json`, 300)
+    if (!data) return []
     return (data?.MRData?.DriverTable?.Drivers ?? []).map((d: Record<string, string>) => ({
       driverId: d.driverId, givenName: d.givenName, familyName: d.familyName,
       nationality: d.nationality, permanentNumber: d.permanentNumber,
@@ -645,12 +641,10 @@ interface SeasonHistoryResult {
 async function fetchTeamSeasonHistory(jolpicaId: string): Promise<SeasonHistoryResult> {
   try {
     // Jolpica broke the multi-season endpoint — fetch seasons list then per-year standings
-    const seasonsRes = await fetch(
-      `https://api.jolpi.ca/ergast/f1/constructors/${jolpicaId}/seasons.json?limit=100`,
-      { next: { revalidate: 86400 } },
-    )
-    if (!seasonsRes.ok) return { history: [], totalSeasons: 0, firstSeason: 0 }
-    const seasonsData = await seasonsRes.json()
+    const seasonsData = await jolpicaJson<{
+      MRData?: { total?: string; SeasonTable?: { Seasons?: Array<{ season: string }> } }
+    }>(`https://api.jolpi.ca/ergast/f1/constructors/${jolpicaId}/seasons.json?limit=100`, 86400)
+    if (!seasonsData) return { history: [], totalSeasons: 0, firstSeason: 0 }
     const allYears: string[] = (seasonsData?.MRData?.SeasonTable?.Seasons ?? [])
       .map((s: { season: string }) => s.season)
     if (!allYears.length) return { history: [], totalSeasons: 0, firstSeason: 0 }
@@ -660,19 +654,17 @@ async function fetchTeamSeasonHistory(jolpicaId: string): Promise<SeasonHistoryR
 
     // Fetch last 35 seasons for carousel/eras display — full stats come from TEAM_META
     const years = allYears.slice(-35)
-    const BATCH = 7
+    const BATCH = 4
     const history: TeamSeasonResult[] = []
 
     for (let i = 0; i < years.length; i += BATCH) {
       const batch = years.slice(i, i + BATCH)
       const settled = await Promise.allSettled(
         batch.map(async (year) => {
-          const res = await fetch(
-            `https://api.jolpi.ca/ergast/f1/${year}/constructors/${jolpicaId}/constructorstandings.json`,
-            { next: { revalidate: 86400 } },
-          )
-          if (!res.ok) return null
-          const data = await res.json()
+          const data = await jolpicaJson<{
+            MRData?: { StandingsTable?: { StandingsLists?: Array<{ ConstructorStandings?: Array<Record<string, string>> }> } }
+          }>(`https://api.jolpi.ca/ergast/f1/${year}/constructors/${jolpicaId}/constructorstandings.json`, 86400)
+          if (!data) return null
           const list = data?.MRData?.StandingsTable?.StandingsLists?.[0]
           if (!list) return null
           const s = list.ConstructorStandings?.[0]
@@ -917,16 +909,14 @@ export default async function TeamRoute({
   const bundle = TEAM_REGISTRY[series]?.[lcSlug]
   if (bundle) {
     const jolpicaId = SLUG_TO_JOLPICA[lcSlug] ?? lcSlug
-    const [raceStats, { standings, meta }] = await Promise.all([
-      series === 'f1' ? fetchRaceStats(jolpicaId) : Promise.resolve({ races: 0, wins: 0, podiums: 0, poles: 0 }),
-      series === 'f1' ? fetchCurrentStandings() : Promise.resolve({ standings: [], meta: { season: '', round: '' } }),
-    ])
+    const raceStats = series === 'f1' ? await fetchRaceStats(jolpicaId) : { races: 0, wins: 0, podiums: 0, poles: 0 }
+    const { standings, meta } = series === 'f1' ? await fetchCurrentStandings() : { standings: [], meta: { season: '', round: '' } }
   // Blueprint pages have accurate mock data for WCC/seasons — only update race-derived counts.
   // Brand-only pages keep curated stats; Jolpica still uses the prior constructor id for standings.
   const brandOnlyStats =
     lcSlug === 'audi' || lcSlug === 'sauber' || lcSlug === 'kick-sauber' ||
     lcSlug === 'rb' || lcSlug === 'racing-bulls'
-  const simpleLive: LiveTeamStats | undefined = !brandOnlyStats && raceStats.races > 0
+  const simpleLive: LiveTeamStats | undefined = !brandOnlyStats && raceStats && raceStats.races > 0
       ? {
           wins: raceStats.wins || bundle.stats.wins,
           podiums: raceStats.podiums || bundle.stats.podiums,
@@ -953,12 +943,13 @@ export default async function TeamRoute({
     const meta = TEAM_META[jolpicaId]
     if (!meta) notFound()
 
-    const [raceStats, { standings, standingsMeta }, currentDrivers, { history: seasonHistory, totalSeasons, firstSeason: apiFirstSeason }] = await Promise.all([
-      fetchRaceStats(jolpicaId),
-      fetchCurrentStandings().then(r => ({ standings: r.standings, standingsMeta: r.meta })),
-      fetchCurrentDrivers(jolpicaId),
-      fetchTeamSeasonHistory(jolpicaId),
-    ])
+    const raceStats = await fetchRaceStats(jolpicaId)
+    const { standings, meta: standingsMeta } = await fetchCurrentStandings()
+    const currentDrivers = await fetchCurrentDrivers(jolpicaId)
+    const { history: seasonHistory, totalSeasons, firstSeason: apiFirstSeason } = await fetchTeamSeasonHistory(jolpicaId)
+    if (!raceStats) {
+      throw new Error(`Jolpica race stats unavailable for ${jolpicaId}`)
+    }
 
     // Use hardcoded TEAM_META for titles/founded — Jolpica multi-season standings endpoint is broken
     const wccTitles = meta.wcc
