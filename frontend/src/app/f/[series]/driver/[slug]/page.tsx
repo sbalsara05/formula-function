@@ -57,6 +57,11 @@ import {
   ricciardo, ricciardoStats, ricciardoEras, ricciardoReelSlides, ricciardoScoutingReport,
 } from '@/data/mock/drivers'
 import { getTimingSignature } from '@/data/signatures'
+import {
+  jolpicaStandingsList,
+  jolpicaStandingsSeason,
+  previousJolpicaSeason,
+} from '@/lib/jolpica-season'
 import type {
   Series, Driver, DriverStats, DriverEra,
   ReelSlide, ScoutingReport, TrajectoryPrediction,
@@ -449,6 +454,41 @@ async function fetchDriverAllTimeStats(jolpicaId: string): Promise<GenericDriver
   }
 }
 
+async function fetchDriverStandingsPayload(season: string): Promise<unknown | null> {
+  const res = await fetch(
+    `https://api.jolpi.ca/ergast/f1/${season}/driverstandings.json?limit=100`,
+    { next: { revalidate: 300 } },
+  )
+  if (!res.ok) return null
+  return res.json()
+}
+
+function standingFromList(
+  list: Record<string, unknown>,
+  jolpicaId: string,
+): {
+  position: number
+  points: string
+  wins: string
+  season: string
+  constructorId: string
+  constructorName: string
+} | null {
+  const entry = (list.DriverStandings as Array<Record<string, unknown>> | undefined)?.find(
+    (s) => (s.Driver as Record<string, string>)?.driverId === jolpicaId,
+  )
+  if (!entry) return null
+  const constructor = (entry.Constructors as Array<Record<string, string>>)?.[0]
+  return {
+    position: parseInt(entry.position as string),
+    points: entry.points as string,
+    wins: entry.wins as string,
+    season: String(list.season ?? ''),
+    constructorId: constructor?.constructorId ?? '',
+    constructorName: constructor?.name ?? '',
+  }
+}
+
 async function fetchDriverCurrentStanding(jolpicaId: string): Promise<{
   position: number
   points: string
@@ -458,27 +498,20 @@ async function fetchDriverCurrentStanding(jolpicaId: string): Promise<{
   constructorName: string
 } | null> {
   try {
-    const res = await fetch(
-      'https://api.jolpi.ca/ergast/f1/current/driverstandings.json',
-      { next: { revalidate: 300 } },
+    const current = await fetchDriverStandingsPayload('current')
+    if (!current) return null
+    const currentList = jolpicaStandingsList(current)
+    if (currentList) return standingFromList(currentList, jolpicaId)
+
+    const previous = previousJolpicaSeason(
+      jolpicaStandingsSeason(current) ?? new Date().getFullYear(),
     )
-    if (!res.ok) return null
-    const data = await res.json()
-    const list = data?.MRData?.StandingsTable?.StandingsLists?.[0]
-    if (!list) return null
-    const entry = list.DriverStandings?.find(
-      (s: Record<string, unknown>) => (s.Driver as Record<string, string>)?.driverId === jolpicaId,
-    )
-    if (!entry) return null
-    const constructor = (entry.Constructors as Array<Record<string, string>>)?.[0]
-    return {
-      position: parseInt(entry.position),
-      points: entry.points,
-      wins: entry.wins,
-      season: list.season,
-      constructorId: constructor?.constructorId ?? '',
-      constructorName: constructor?.name ?? '',
-    }
+    if (!previous) return null
+    const fallback = await fetchDriverStandingsPayload(previous)
+    if (!fallback) return null
+    const fallbackList = jolpicaStandingsList(fallback)
+    if (!fallbackList) return null
+    return standingFromList(fallbackList, jolpicaId)
   } catch {
     return null
   }
