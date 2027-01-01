@@ -50,6 +50,12 @@ import {
   cadillac, cadillacStats, cadillacEras, cadillacSignatureBars,
   cadillacReelSlides, cadillacAcademy, cadillacIconicCars,
 } from '@/data/mock/teams'
+import {
+  jolpicaDriverTableSeason,
+  jolpicaStandingsList,
+  jolpicaStandingsSeason,
+  previousJolpicaSeason,
+} from '@/lib/jolpica-season'
 import type {
   Series, Team, TeamStats, TeamEngineeringEra, TeamSignatureBar,
   TeamAcademyDriver, TeamIconicCar, TeamKeyMoment, ReelSlide, TeamLivery,
@@ -602,37 +608,79 @@ async function fetchRaceStats(jolpicaId: string): Promise<RaceStats> {
   return { races, wins, podiums: wins + p2 + p3, poles }
 }
 
+async function fetchConstructorStandingsPayload(season: string): Promise<unknown | null> {
+  const res = await fetch(
+    `https://api.jolpi.ca/ergast/f1/${season}/constructorstandings.json?limit=100`,
+    { next: { revalidate: 300 } },
+  )
+  if (!res.ok) return null
+  return res.json()
+}
+
+function parseConstructorStandings(data: unknown): {
+  standings: ConstructorStandingEntry[]
+  meta: StandingsMeta
+} | null {
+  const list = jolpicaStandingsList(data)
+  if (!list) return null
+  return {
+    standings: (list.ConstructorStandings as ConstructorStandingEntry[] | undefined) ?? [],
+    meta: { season: String(list.season ?? ''), round: String(list.round ?? '') },
+  }
+}
+
 async function fetchCurrentStandings(): Promise<{
   standings: ConstructorStandingEntry[]
   meta: StandingsMeta
 }> {
   try {
-    const res = await fetch(
-      'https://api.jolpi.ca/ergast/f1/current/constructorstandings.json',
-      { next: { revalidate: 300 } },
+    const current = await fetchConstructorStandingsPayload('current')
+    if (!current) return { standings: [], meta: { season: '', round: '' } }
+    const parsed = parseConstructorStandings(current)
+    if (parsed) return parsed
+
+    const previous = previousJolpicaSeason(
+      jolpicaStandingsSeason(current) ?? new Date().getFullYear(),
     )
-    if (!res.ok) throw new Error(`HTTP ${res.status}`)
-    const data = await res.json()
-    const list = data?.MRData?.StandingsTable?.StandingsLists?.[0]
-    if (!list) throw new Error('No standings')
-    return { standings: list.ConstructorStandings ?? [], meta: { season: list.season, round: list.round } }
+    if (!previous) return { standings: [], meta: { season: '', round: '' } }
+    const fallback = await fetchConstructorStandingsPayload(previous)
+    return parseConstructorStandings(fallback) ?? { standings: [], meta: { season: '', round: '' } }
   } catch {
     return { standings: [], meta: { season: '', round: '' } }
   }
 }
 
+function parseConstructorDrivers(data: unknown): GenericTeamDriver[] {
+  const drivers = (data as { MRData?: { DriverTable?: { Drivers?: Array<Record<string, string>> } } })
+    ?.MRData?.DriverTable?.Drivers ?? []
+  return drivers.map((d) => ({
+    driverId: d.driverId, givenName: d.givenName, familyName: d.familyName,
+    nationality: d.nationality, permanentNumber: d.permanentNumber,
+  }))
+}
+
+async function fetchConstructorDriversPayload(season: string, jolpicaId: string): Promise<unknown | null> {
+  const res = await fetch(
+    `https://api.jolpi.ca/ergast/f1/${season}/constructors/${jolpicaId}/drivers.json`,
+    { next: { revalidate: 300 } },
+  )
+  if (!res.ok) return null
+  return res.json()
+}
+
 async function fetchCurrentDrivers(jolpicaId: string): Promise<GenericTeamDriver[]> {
   try {
-    const res = await fetch(
-      `https://api.jolpi.ca/ergast/f1/current/constructors/${jolpicaId}/drivers.json`,
-      { next: { revalidate: 300 } },
+    const current = await fetchConstructorDriversPayload('current', jolpicaId)
+    if (!current) return []
+    const drivers = parseConstructorDrivers(current)
+    if (drivers.length) return drivers
+
+    const previous = previousJolpicaSeason(
+      jolpicaDriverTableSeason(current) ?? new Date().getFullYear(),
     )
-    if (!res.ok) return []
-    const data = await res.json()
-    return (data?.MRData?.DriverTable?.Drivers ?? []).map((d: Record<string, string>) => ({
-      driverId: d.driverId, givenName: d.givenName, familyName: d.familyName,
-      nationality: d.nationality, permanentNumber: d.permanentNumber,
-    }))
+    if (!previous) return []
+    const fallback = await fetchConstructorDriversPayload(previous, jolpicaId)
+    return fallback ? parseConstructorDrivers(fallback) : []
   } catch { return [] }
 }
 

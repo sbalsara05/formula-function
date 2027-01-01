@@ -1,3 +1,9 @@
+import {
+  jolpicaStandingsList,
+  jolpicaStandingsSeason,
+  previousJolpicaSeason,
+} from '@/lib/jolpica-season'
+
 export interface DriverStandingRow {
   position: number
   driverId: string
@@ -27,52 +33,80 @@ export interface LiveStandings {
   constructorStandings: ConstructorStandingRow[]
 }
 
+type StandingsPayloads = {
+  dData: unknown
+  cData: unknown
+}
+
+async function fetchStandingsPayloads(season: string): Promise<StandingsPayloads | null> {
+  const [dRes, cRes] = await Promise.all([
+    fetch(`https://api.jolpi.ca/ergast/f1/${season}/driverstandings.json?limit=100`, { next: { revalidate: 300 } }),
+    fetch(`https://api.jolpi.ca/ergast/f1/${season}/constructorstandings.json?limit=100`, { next: { revalidate: 300 } }),
+  ])
+  if (!dRes.ok || !cRes.ok) return null
+  const [dData, cData] = await Promise.all([dRes.json(), cRes.json()])
+  return { dData, cData }
+}
+
+function parseLiveStandings(payloads: StandingsPayloads): LiveStandings | null {
+  const dList = jolpicaStandingsList(payloads.dData)
+  const cList = jolpicaStandingsList(payloads.cData)
+  if (!dList || !cList) return null
+
+  const season = String(dList.season ?? '')
+  const round = String(dList.round ?? '')
+
+  const driverStandings: DriverStandingRow[] = ((dList.DriverStandings as unknown[]) ?? []).map((row) => {
+    const s = row as Record<string, unknown>
+    const d = s.Driver as Record<string, string>
+    const c = (s.Constructors as Array<Record<string, string>>)?.[0]
+    return {
+      position: parseInt(s.position as string),
+      driverId: d?.driverId ?? '',
+      firstName: d?.givenName ?? '',
+      lastName: d?.familyName ?? '',
+      nationality: d?.nationality ?? '',
+      permanentNumber: d?.permanentNumber,
+      constructorId: c?.constructorId ?? '',
+      constructorName: c?.name ?? '',
+      points: s.points as string,
+      wins: s.wins as string,
+    }
+  })
+
+  const constructorStandings: ConstructorStandingRow[] = ((cList.ConstructorStandings as unknown[]) ?? []).map((row) => {
+    const s = row as Record<string, unknown>
+    const c = s.Constructor as Record<string, string>
+    return {
+      position: parseInt(s.position as string),
+      constructorId: c?.constructorId ?? '',
+      name: c?.name ?? '',
+      nationality: c?.nationality ?? '',
+      points: s.points as string,
+      wins: s.wins as string,
+    }
+  })
+
+  return { season, round, driverStandings, constructorStandings }
+}
+
 export async function fetchLiveStandings(): Promise<LiveStandings | null> {
   try {
-    const [dRes, cRes] = await Promise.all([
-      fetch('https://api.jolpi.ca/ergast/f1/current/driverstandings.json?limit=100', { next: { revalidate: 300 } }),
-      fetch('https://api.jolpi.ca/ergast/f1/current/constructorstandings.json?limit=100', { next: { revalidate: 300 } }),
-    ])
-    if (!dRes.ok || !cRes.ok) return null
-    const [dData, cData] = await Promise.all([dRes.json(), cRes.json()])
+    const current = await fetchStandingsPayloads('current')
+    if (!current) return null
+    const parsed = parseLiveStandings(current)
+    if (parsed) return parsed
 
-    const dList = dData?.MRData?.StandingsTable?.StandingsLists?.[0]
-    const cList = cData?.MRData?.StandingsTable?.StandingsLists?.[0]
-    if (!dList || !cList) return null
-
-    const season = dList.season as string
-    const round = dList.round as string
-
-    const driverStandings: DriverStandingRow[] = (dList.DriverStandings ?? []).map((s: Record<string, unknown>) => {
-      const d = s.Driver as Record<string, string>
-      const c = (s.Constructors as Array<Record<string, string>>)?.[0]
-      return {
-        position: parseInt(s.position as string),
-        driverId: d?.driverId ?? '',
-        firstName: d?.givenName ?? '',
-        lastName: d?.familyName ?? '',
-        nationality: d?.nationality ?? '',
-        permanentNumber: d?.permanentNumber,
-        constructorId: c?.constructorId ?? '',
-        constructorName: c?.name ?? '',
-        points: s.points as string,
-        wins: s.wins as string,
-      }
-    })
-
-    const constructorStandings: ConstructorStandingRow[] = (cList.ConstructorStandings ?? []).map((s: Record<string, unknown>) => {
-      const c = s.Constructor as Record<string, string>
-      return {
-        position: parseInt(s.position as string),
-        constructorId: c?.constructorId ?? '',
-        name: c?.name ?? '',
-        nationality: c?.nationality ?? '',
-        points: s.points as string,
-        wins: s.wins as string,
-      }
-    })
-
-    return { season, round, driverStandings, constructorStandings }
+    // Offseason: Jolpica `current` is the next year and StandingsLists is empty.
+    const previous = previousJolpicaSeason(
+      jolpicaStandingsSeason(current.dData)
+        ?? jolpicaStandingsSeason(current.cData)
+        ?? new Date().getFullYear(),
+    )
+    if (!previous) return null
+    const fallback = await fetchStandingsPayloads(previous)
+    if (!fallback) return null
+    return parseLiveStandings(fallback)
   } catch {
     return null
   }
